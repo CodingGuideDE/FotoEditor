@@ -1,0 +1,42 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "“%@” could not be read. The file may be damaged or the camera is not yet supported by macOS.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ konnte nicht gelesen werden. Die Datei ist eventuell beschädigt oder die Kamera wird von macOS noch nicht unterstützt."
+          }
+        }
+      }
+    },
+    "The RAW format of “%@” is not yet supported by macOS (camera: %@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das RAW-Format von „%1$@“ wird von macOS noch nicht unterstützt (Kamera: %2$@)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The RAW format of “%1$@” is not yet supported by macOS (camera: %2$@)."
+          }
+        }
+      }
+    },
+    "“%@” is not a supported image format.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist kein unterstütztes Bildformat."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

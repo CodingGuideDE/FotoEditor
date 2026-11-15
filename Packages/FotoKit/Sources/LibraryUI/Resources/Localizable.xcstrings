@@ -1,0 +1,36 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "JPEG, HEIC, PNG, TIFF, RAW and more – or drag a file here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "JPEG, HEIC, PNG, TIFF, RAW und mehr – oder eine Datei hierher ziehen."
+          }
+        }
+      }
+    },
+    "Open Photo…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto öffnen …"
+          }
+        }
+      }
+    },
+    "Open a Photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto öffnen"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

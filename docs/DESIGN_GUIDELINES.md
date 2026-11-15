@@ -1,0 +1,211 @@
+# Design-Guidelines — FotoEditor
+
+Ziel: Die App soll sich anfühlen wie eine Apple-App aus der Fotos-Familie, mit der Reduktion und Direktheit von Darkroom. Im Zweifel gelten die [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines) für macOS.
+
+## 1. Grundsätze
+
+1. **Foto zuerst.** Die Bedienoberfläche ist dunkel, neutralgrau und farblos. Farbe in der UI gibt es nur, wo sie Bedeutung trägt: Akzent für aktiven Zustand, HSL-Bänder, Farbräder, Clipping-Warnungen.
+2. **Ruhe.** Wenige Linien, keine Rahmen um alles, großzügige Abstände. Gruppierung entsteht durch Abstand und Überschriften, nicht durch Boxen.
+3. **Direktheit.** Jede Anpassung ist höchstens zwei Klicks entfernt: Tab wählen, Slider ziehen.
+4. **Vorhersehbarkeit.** Gleiche Komponenten verhalten sich überall gleich. Alle Slider haben dieselben Gesten und Shortcuts.
+5. **Nativ statt nachgebaut.** Systemkomponenten (Menüs, Popover, Sheets, Toolbar, Kontextmenüs, Open/Save-Panel, Share-Sheet) haben Vorrang vor Eigenbauten. Eigene Komponenten nur, wo das System nichts bietet (Slider-Stil, Farbräder, Kurven-Editor).
+
+## 2. Fensterlayout
+
+### 2.1 Editor
+
+```
+┌────────────────────────────────────────────────────────────────────────────┐
+│ ● ● ●   ‹ Bibliothek        IMG_2041.CR3            ↶ ↷   ◐   ⓘ   ⇪ Export │ ← Toolbar (Glass)
+├──────────────────────────────────────────────────────┬─────────────────────┤
+│                                                      │ ◎  ⌗  ☀  💧 … ◌    │ ← ToolTabBar
+│                                                      ├─────────────────────┤
+│                                                      │ LICHT          ↺    │
+│                                                      │                     │
+│                    C A N V A S                       │ Belichtung    +0.35 │
+│                                                      │ ─────────●───────   │
+│                                                      │ Kontrast        +12 │
+│                                                      │ ───────────●─────   │
+│                                                      │ …                   │
+│                 [ 100 % ▾ ]  [ ▢ | ▢ ]               │                     │
+│                     ↑ schwebende Canvas-Controls      ├─────────────────────┤
+│                                                      │ ▁▃▅▇▅▃▁  Histogramm │
+├──────────────────────────────────────────────────────┴─────────────────────┤
+│ ▢ ▢ ▣ ▢ ▢ ▢ ▢ ▢                         Filmstreifen (einblendbar, P1)     │
+└────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Inspector** rechts mit fester Breite von 300 pt, einklappbar (`⌥⌘I`). Bei eingeklapptem Inspector bekommt das Canvas die volle Breite.
+- **ToolTabBar** oben im Inspector: eine Reihe von Icon-Buttons (SF Symbols, 28 × 28 pt Trefferfläche). Bei zu vielen Tabs für die Breite kommt eine zweite Zeile, kein Scrollen. Tooltip zeigt Name und Shortcut („Licht – 3“).
+- **Histogramm** unten im Inspector, einklappbar. Es bleibt sichtbar, während das Panel darüber scrollt.
+- **Canvas-Controls** (Zoom, Vorher/Nachher-Split, Masken-Overlay) schweben unten mittig über dem Canvas als **Liquid-Glass**-Kapsel (`.glassEffect()`). Sie blenden sich bei Mausinaktivität nach 2 s aus.
+- **Toolbar** des Fensters: System-Toolbar (`.toolbar`) mit Zurück zur Bibliothek, Dateiname als Titel, Undo/Redo, Vorher/Nachher, Info, Teilen/Export.
+
+### 2.2 Bibliothek
+
+- `NavigationSplitView`: **Sidebar** (Mediathek, Zuletzt importiert, Favoriten, Bearbeitet, Alben) und **Grid**.
+- Grid mit quadratischen Thumbnails (Zuschnitt) oder Seitenverhältnis-treu (Umschalter). Größe per Slider in der Toolbar und `⌘+`/`⌘−`.
+- Badges auf Thumbnails sind dezent unten rechts: RAW, bearbeitet (`slider.horizontal.3`), Favorit.
+- Leerer Zustand: großes SF Symbol, ein Satz Text und ein primärer Button „Fotos importieren“ sowie der Hinweis „oder hierher ziehen“.
+
+## 3. Design-Tokens
+
+Alle Werte liegen in `DesignSystem` als statische Tokens. In Feature-Code werden ausschließlich Tokens verwendet.
+
+### 3.1 Farbe
+
+Der Editor erzwingt `.preferredColorScheme(.dark)`. Die Bibliothek folgt dem System, sieht aber im Dark Mode identisch zum Editor aus.
+
+| Token | Verwendung | Wert (Dark) |
+|---|---|---|
+| `Color.canvasBackground` | Hintergrund hinter dem Foto | `#0B0B0C`, umschaltbar Schwarz/Dunkelgrau/Mittelgrau (`⌘B` wechselt) |
+| `Color.panelBackground` | Inspector, Sidebar | Systemmaterial `.underWindowBackground` bzw. `#161618` |
+| `Color.textPrimary` | Labels, Werte | `.primary` |
+| `Color.textSecondary` | Sektionen, Hilfstexte | `.secondary` |
+| `Color.sliderTrack` | inaktive Slider-Spur | `white @ 15 %` |
+| `Color.sliderFill` | Spur vom Neutralpunkt bis zum Wert | `white @ 85 %` |
+| `Color.accent` | aktiver Tab, ausgewählte Maske, Fokus | System-Akzentfarbe |
+| `Color.modifiedIndicator` | Punkt für „Wert geändert“ | `accent` |
+| `Color.maskOverlay` | Masken-Overlay | `#FF3B30 @ 45 %` |
+| `Color.clipHighlights` / `clipShadows` | Clipping-Warnung | `#FF3B30` / `#0A84FF` |
+| `Color.hslBand(_:)` | HSL-Band-Farben | definierte Farbtöne für die 8 Bänder |
+
+Farben werden nie hartkodiert. Neue Farben kommen als Token hinzu, mit Begründung im PR.
+
+### 3.2 Typografie
+
+Es wird nur die Systemschrift (SF Pro) verwendet. Zahlenwerte erscheinen immer mit `.monospacedDigit()`, damit sie beim Ziehen nicht springen.
+
+| Token | Verwendung | Stil |
+|---|---|---|
+| `Font.sectionHeader` | „LICHT“, „FARBE“ | 11 pt, semibold, Versalien, `textSecondary`, Tracking +0.5 |
+| `Font.controlLabel` | Slider-Label | 13 pt, regular |
+| `Font.controlValue` | Slider-Wert | 13 pt, regular, monospacedDigit |
+| `Font.caption` | Hinweise, Badges | 11 pt |
+| `Font.title` | leere Zustände, Dialoge | 20 pt, semibold |
+
+### 3.3 Abstände und Größen
+
+Es gilt ein 4-pt-Raster.
+
+| Token | Wert |
+|---|---|
+| `Spacing.xxs` / `xs` / `s` / `m` / `l` / `xl` | 2 / 4 / 8 / 12 / 16 / 24 |
+| Inspector-Innenabstand horizontal | 16 |
+| Abstand zwischen Slidern | 12 |
+| Abstand zwischen Sektionen | 24 |
+| `Radius.small` / `medium` / `large` | 4 / 8 / 12 |
+| Thumbnail-Radius | 4 |
+| Minimale Trefferfläche | 24 × 24 pt |
+
+### 3.4 Animation
+
+- Standard: `.easeOut(duration: 0.2)`. Panel-Wechsel als Crossfade, kein Slide.
+- Kein Bounce, kein Federn bei Werkzeugen. Federn nur bei direkter Manipulation (Loslassen von Crop-Handles).
+- Bei **Reduce Motion** werden alle Übergänge zu sofortigen Wechseln oder reinen Fades.
+
+## 4. Komponenten
+
+### 4.1 `AdjustmentSlider` (Kernkomponente)
+
+```
+Belichtung                         +0.35
+───────────────●━━━━━━━●────────────────
+               ↑ Neutral  ↑ Wert
+```
+
+- **Aufbau:** Label links, Wert rechts in einer Zeile, darunter die Spur (2 pt hoch) mit Knopf (12 pt Kreis, weiß, dezenter Schatten).
+- **Füllung** vom **Neutralpunkt** zum Wert. Bei bipolaren Slidern liegt der Neutralpunkt in der Mitte, bei unipolaren links.
+- **Spezial-Spuren:** Temperatur (Blau → Gelb), Tönung (Grün → Magenta), HSL-Farbton (Verlauf der Nachbarfarben), Sättigung (Grau → Bandfarbe).
+- **Interaktion:**
+
+| Geste | Wirkung |
+|---|---|
+| Ziehen auf der Spur (überall in der Zeile, nicht nur am Knopf) | relativ ändern |
+| `⌥` beim Ziehen | Feinmodus (1/10 Geschwindigkeit) |
+| Doppelklick auf Label oder Knopf | auf Neutral zurücksetzen |
+| Klick auf den Wert | Wert per Tastatur eingeben, `↩` bestätigt, `Esc` bricht ab |
+| Scrollen über dem Slider | in kleinen Schritten ändern |
+| `←` / `→` (fokussiert) | ±1 Schritt, mit `⇧` ±10 |
+| Überqueren des Neutralpunkts | kurzes Einrasten plus Haptik (`NSHapticFeedbackManager`, `.alignment`) |
+
+- **Zustand:** Ein geänderter Wert bekommt das Label in `textPrimary`, ein neutraler Wert in `textSecondary`. Das macht auf einen Blick sichtbar, was verändert wurde.
+- **Interaktions-Events:** Der Slider meldet `onEditingChanged(true/false)`. Daraus entstehen Undo-Gruppierung und Draft-Rendering.
+- **Accessibility:** `accessibilityLabel` = Name, `accessibilityValue` = formatierter Wert, `accessibilityAdjustableAction` für Inkrement und Dekrement.
+
+### 4.2 `ToolTabBar`
+
+- Icon-Buttons ohne Text. Der aktive Tab hat das Icon in `accent` mit einem dezenten Hintergrund-Pill (`Radius.medium`).
+- Ein Tab mit Änderungen trägt einen 4-pt-Punkt (`modifiedIndicator`) unten am Icon.
+- Tastatur: `1`–`9`, `M` für Masken. `⌃Tab` wechselt zum nächsten Tab.
+
+### 4.3 `SectionHeader`
+
+Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der nur erscheint, wenn die Sektion geändert ist. Sektionen sind optional einklappbar (Chevron).
+
+### 4.4 Weitere eigene Komponenten
+
+| Komponente | Hinweise |
+|---|---|
+| `ColorWheel` | Kreis mit Farbton-Ring. Der Punkt wird per Ziehen bewegt (Winkel = Farbton, Radius = Sättigung). Darunter ein Luminanz-Slider. Doppelklick setzt zurück. |
+| `CurveEditor` | quadratisch, Raster 4 × 4, Histogramm im Hintergrund. Klick fügt Punkt hinzu, Ziehen nach außen oder Doppelklick entfernt ihn. Kanalwahl als Segmented Control (RGB/R/G/B). |
+| `HSLBandPicker` | 8 farbige Kreise als Auswahl, darunter drei Slider für das gewählte Band. Alternativ eine Ansicht „Alle Farben“ mit Slidern je Band. |
+| `PresetTile` | Thumbnail (4:3 oder 1:1) mit Name darunter. Die Auswahl ist ein 2-pt-`accent`-Rahmen. Gedrückt halten auf dem Thumbnail zeigt das Original. |
+| `MaskList` | Liste der Masken mit Mini-Thumbnail, Name, Ein/Aus-Auge. Darunter „+ Maske hinzufügen“ als Menü mit SF Symbols je Typ. |
+| `HistogramView` | RGB-Kurven additiv überlagert, 60 pt hoch. Klick schaltet zwischen RGB und Luminanz um. Clipping-Dreiecke an den Enden. |
+
+## 5. Werkzeug-Panels
+
+- **Reihenfolge der Slider** innerhalb eines Panels: von grob nach fein, wie in PRODUCT_SPEC.md §6.
+- **Panels werden aus `ParameterDescriptor` generiert.** Es gibt keine handverdrahteten Slider-Listen. Ausnahmen sind nur Spezialkomponenten (Kurven, Farbräder, Masken, Crop).
+- **Presets-Panel:** Sammlungen als horizontale Chips oben, darunter ein Grid mit 2 Spalten. Ist ein Preset ausgewählt, erscheint unten fixiert ein Intensitäts-Slider.
+- **Crop-Panel:** Seitenverhältnis-Chips (Original, Frei, 1:1, 4:5, 3:2, 16:9, …, Hoch/Quer-Umschalter), Begradigen-Slider, Buttons für Drehen und Spiegeln. Auf dem Canvas liegen Drittel-Raster und Handles. Während des Croppens wird der Rest des Fensters abgedunkelt. `↩` übernimmt, `Esc` bricht ab.
+- **Masken-Panel:** oben die Maskenliste, darunter die Werkzeuge der aktiven Maskenkomponente (Pinselgröße usw.), darunter die lokalen Slider. Die aktive Maske ist auf dem Canvas mit Handles sichtbar.
+
+## 6. Tastaturkürzel (verbindlich)
+
+| Aktion | Kürzel |
+|---|---|
+| Werkzeug 1–9 / Masken | `1`–`9` / `M` |
+| Vorher/Nachher (halten) | `\` |
+| Split-Vergleich ein/aus | `⇧\` |
+| Einpassen / 100 % | `⌘0` / `⌘1` |
+| Zoom rein/raus | `⌘+` / `⌘−` |
+| Schwenken | Leertaste + Ziehen |
+| Masken-Overlay | `O` |
+| Clipping-Anzeige | `J` |
+| Canvas-Hintergrund wechseln | `⌘B` |
+| Inspector ein/aus | `⌥⌘I` |
+| Bearbeitung kopieren / einfügen | `⇧⌘C` / `⇧⌘V` |
+| Alles zurücksetzen | `⇧⌘R` |
+| Exportieren | `⇧⌘E` |
+| Zurück zur Bibliothek | `Esc` |
+| Nächstes/vorheriges Foto | `→` / `←` (wenn kein Slider fokussiert ist) |
+| Pinselgröße | `[` / `]` |
+
+Alle Kürzel erscheinen in den Menüs der Menüleiste. Es gibt keine versteckten Kürzel.
+
+## 7. Texte und Ton
+
+- Kurz, sachlich, freundlich. Verben in Buttons („Exportieren“, nicht „OK“).
+- Fachbegriffe nach Lightroom-/Fotos-Konvention auf Deutsch: Belichtung, Lichter, Tiefen, Weiß, Schwarz, Dynamik, Klarheit, Struktur, Dunst entfernen.
+- Alle Texte über String Catalogs (`Localizable.xcstrings`). Es gibt keine hartkodierten Strings in Views.
+
+## 8. Barrierefreiheit
+
+- Jedes interaktive Element hat ein Accessibility-Label. Icon-only-Buttons brauchen es zwingend.
+- Volle Tastaturbedienung, sichtbarer Fokusring auf allen Controls.
+- Kontrast: Text ≥ 4.5:1 gegen den Panel-Hintergrund.
+- Reduce Motion und Increase Contrast werden respektiert. Bei Increase Contrast wird die Slider-Spur deutlicher.
+- Farbinformationen haben nie nur Farbe als Träger. HSL-Bänder haben zusätzlich Namen als Tooltip und Label.
+
+## 9. Checkliste für jede UI-Änderung
+
+- [ ] Nur Tokens und Komponenten aus `DesignSystem` verwendet
+- [ ] Im Dark Mode geprüft, Light Mode in der Bibliothek geprüft
+- [ ] Tastaturbedienung und Shortcuts funktionieren und stehen im Menü
+- [ ] VoiceOver-Labels gesetzt
+- [ ] Reduce Motion berücksichtigt
+- [ ] Englischer und deutscher Text im String Catalog
+- [ ] SwiftUI-`#Preview` für neue Komponenten vorhanden
+- [ ] Fenster minimal (1024 × 700) und groß geprüft
