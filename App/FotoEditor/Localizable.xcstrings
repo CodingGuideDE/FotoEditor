@@ -1,12 +1,149 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Actual Size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originalgröße"
+          }
+        }
+      }
+    },
+    "Apply Crop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuschnitt übernehmen"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
+        }
+      }
+    },
+    "Cancel Crop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuschneiden abbrechen"
+          }
+        }
+      }
+    },
     "Close Photo": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Foto schließen"
+          }
+        }
+      }
+    },
+    "Decrease Brush Size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinsel verkleinern"
+          }
+        }
+      }
+    },
+    "Edit could not be saved": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearbeitung konnte nicht gesichert werden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edit could not be saved"
+          }
+        }
+      }
+    },
+    "Export…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportieren …"
+          }
+        }
+      }
+    },
+    "Fit in Window": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fenster einpassen"
+          }
+        }
+      }
+    },
+    "FotoEditor": {},
+    "Import Photos…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos importieren …"
+          }
+        }
+      }
+    },
+    "Import failed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "Increase Brush Size": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinsel vergrößern"
+          }
+        }
+      }
+    },
+    "Larger Thumbnails": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Größere Miniaturen"
+          }
+        }
+      }
+    },
+    "Not a supported image or not readable: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein unterstütztes Bild oder nicht lesbar: %@"
           }
         }
       }
@@ -21,22 +158,52 @@
         }
       }
     },
-    "Open Photo…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foto öffnen …"
-          }
-        }
-      }
-    },
     "Photo could not be opened": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Foto konnte nicht geöffnet werden"
+          }
+        }
+      }
+    },
+    "Photos could not be removed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos konnten nicht entfernt werden"
+          }
+        }
+      }
+    },
+    "Remove %lld photos from the library?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Fotos aus der Bibliothek entfernen?"
+          }
+        }
+      }
+    },
+    "Remove from Library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Bibliothek entfernen"
+          }
+        }
+      }
+    },
+    "Remove “%@” from the library?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ aus der Bibliothek entfernen?"
           }
         }
       }
@@ -51,6 +218,26 @@
         }
       }
     },
+    "Show Clipping": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clipping anzeigen"
+          }
+        }
+      }
+    },
+    "Show Mask Overlay": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masken-Overlay zeigen"
+          }
+        }
+      }
+    },
     "Show Original": {
       "localizations": {
         "de": {
@@ -61,12 +248,62 @@
         }
       }
     },
+    "Smaller Thumbnails": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kleinere Miniaturen"
+          }
+        }
+      }
+    },
+    "Some files were not imported": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Dateien wurden nicht importiert"
+          }
+        }
+      }
+    },
+    "The original files stay on your Mac. Their edits in FotoEditor are lost.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Originaldateien bleiben auf deinem Mac. Ihre Bearbeitungen in FotoEditor gehen verloren."
+          }
+        }
+      }
+    },
     "Tools": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Werkzeuge"
+          }
+        }
+      }
+    },
+    "Zoom In": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergrößern"
+          }
+        }
+      }
+    },
+    "Zoom Out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verkleinern"
           }
         }
       }

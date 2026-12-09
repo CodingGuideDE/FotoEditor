@@ -35,7 +35,6 @@ public actor ExportService {
     private static let logger = Logger(subsystem: "com.fotoeditor.app", category: "RenderEngine")
     private static let signposter = OSSignposter(logger: logger)
 
-    private let pipeline = RenderPipeline()
     /// Separate from the preview context: no intermediate caching, so a large export doesn't
     /// keep hundreds of megabytes alive afterwards (ARCHITECTURE.md §4.2).
     private let context = CIContext(options: [
@@ -49,21 +48,25 @@ public actor ExportService {
 
     /// Exports `job` and returns the written files in format order.
     /// `progress` is called with the number of finished files after each one.
-    public func export(_ job: Job, progress: @Sendable (Int) -> Void = { _ in }) throws -> [URL] {
+    public func export(_ job: Job, progress: @Sendable (Int) -> Void = { _ in }) async throws -> [URL] {
         let state = Self.signposter.beginInterval("export")
         defer { Self.signposter.endInterval("export", state) }
 
         try Task.checkCancellation()
         let decoded = try ImageSourceLoader.decode(url: job.sourceURL)
         let header = try ExportSourceInfo.read(from: job.sourceURL)
+        // One pipeline per job: subject masks are detected for this photo only.
+        let pipeline = RenderPipeline()
+        try await pipeline.prepareMasks(for: job.recipe, source: decoded.image, context: context)
+        let rendered = pipeline.apply(job.recipe, to: decoded.image)
+        // The output size derives from the rendered (cropped) image, not the decoded source.
         let source = ExportSourceInfo(
-            pixelSize: decoded.image.extent.size,
+            pixelSize: rendered.extent.size,
             bitsPerComponent: header.bitsPerComponent,
             isRAW: decoded.isRAW,
             colorSpace: header.colorSpace ?? decoded.image.colorSpace,
             hasAlpha: header.hasAlpha)
         let metadata = ExportMetadata.properties(from: job.sourceURL, policy: job.settings.metadata)
-        let rendered = pipeline.apply(job.recipe, to: decoded.image)
 
         var written: [URL] = []
         for format in job.formats {

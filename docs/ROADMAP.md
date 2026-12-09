@@ -28,55 +28,73 @@ Bereits in M0 vorgezogen: `EditRecipe` v1 (Licht + Farbe), `ParameterDescriptor`
 - [ ] Pipeline-Stufen Source, WhiteBalance, Light, Color
 - [x] `DesignSystem`: Tokens, `AdjustmentSlider`, `ToolTabBar`, `SectionHeader`
 - [ ] Editor-Layout: Canvas, Inspector, Toolbar, Panels Licht und Farbe
-- [ ] Zoom & Pan, Vorher/Nachher (`\`)
-- [ ] Histogramm mit Clipping-Anzeige
+- [x] Zoom & Pan (2026-11-19): `⌘+`/`⌘−`, Einpassen `⌘0`, 100 % `⌘1`, Pinch, Scrollrad mit `⌘`, Scrollen und Leertaste + Ziehen zum Verschieben, Doppelklick Einpassen ⇄ 100 %, Zoom-Kapsel auf dem Canvas. Offen: Beim Zoomen wird noch die Vorschau (max. 3072 px) vergrößert statt der sichtbare Ausschnitt in voller Auflösung gerendert (ARCHITECTURE.md §4.2).
+- [ ] Vorher/Nachher (`\`)
+- [x] Histogramm mit Clipping-Anzeige (2026-12-08: RGB/Luminanz unten im Inspector, einklappbar, Clipping-Dreiecke, Overlay `J` auf dem Canvas, Histogramm hinter den Tonkurven)
 - [x] Undo/Redo mit Gruppierung von Slider-Drags
-- [x] Datei öffnen (Open-Panel, Drag & Drop, „Öffnen mit“)
-- [ ] Export JPEG, PNG, HEIC, TIFF mit Qualität, Größe, Farbraum und Metadaten-Optionen
+- [x] Datei öffnen (Open-Panel, Drag & Drop, „Öffnen mit“) – seit 2026-11-15 über die Bibliothek: Import, dann Klick auf das Thumbnail
+- [x] Export JPEG, PNG, HEIC, TIFF (+ AVIF/JPEG XL/WebP, wenn das System sie kodieren kann) mit Qualität, Bittiefe, Größe, Farbraum und Metadaten-Optionen; mehrere Formate gleichzeitig mit identischen Einstellungen
+- [ ] Export-Dialog end-to-end in der App klicken (blockiert durch Absturz im Bibliotheks-Import, siehe PhotoLibrary)
 - [ ] Golden-Image-Tests für alle Stufen
 
 ## M2 — Bibliothek
 
 Bereits vorgezogen (2026-11-15): Import-Grundlage in `MediaIO`, also Formaterkennung nach Inhalt, Primärbild bei HEIC/GIF, eingebettete Schnellvorschau, `ImageMetadata` und `ImportScanner` für Dateien und Ordner (ARCHITECTURE.md §5). Offen: Test mit echten RAW-, DNG-, WebP- und JPEG-XL-Fixtures.
 
+Ebenfalls vorgezogen (2026-11-15): Startbildschirm = Bibliothek. `PhotoLibrary` (SwiftData-Katalog mit `PhotoAsset`, Security-Scoped Bookmarks, Import von Dateien/Ordnern ohne Duplikate), `ThumbnailCache` (nur im Speicher), `LibraryView` mit quadratischem Thumbnail-Grid und RAW-Badge. Drag & Drop und „Fotos importieren …“ (`⇧⌘I`) importieren nur, ein Klick auf ein Thumbnail öffnet. Sidebar (Alle Fotos, Letzter Import, Bearbeitet), Sortierung nach Datum mit Tagesgruppen oder Name, Größenregler mit `⌘+`/`⌘−`, Seitenverhältnis-Umschalter, Auswahl-Leiste und Öffnen-Zoom sind umgesetzt (2026-12-08). Noch offen: Thumbnail-Cache auf Platte, Favoriten/Alben (brauchen Katalogfelder). Entfernen aus der Bibliothek ist umgesetzt (2026-11-19: Kontextmenü und `⌘⌫`, Auswahl per `⌘`-Klick, nur der Katalogeintrag, Original bleibt). Rezept-Persistenz ist umgesetzt (2026-11-15), inkl. bearbeiteter Thumbnails und „Bearbeitet“-Badge.
+
 - [ ] SwiftData-Katalog, Import von Dateien und Ordnern, Security-Scoped Bookmarks
 - [ ] Thumbnail-Grid mit Cache, Sortierung, Größenregler
 - [ ] Sidebar: Mediathek, Zuletzt importiert, Favoriten, Bearbeitet
-- [ ] Rezept-Persistenz (debounced) pro Foto
+- [x] Rezept-Persistenz (debounced) pro Foto
 - [ ] Navigation Bibliothek ⇄ Editor, Filmstreifen, Nächstes/Vorheriges Foto
 - [ ] Bewertung und Favoriten
 
 ## M3 — Zuschneiden & Geometrie
 
+Erledigt (2026-11-15): Crop mit Seitenverhältnissen (Frei, Original, 1:1, 5:4, 4:3, 3:2, 16:9, jeweils Hoch/Quer), Rezept-Schema v2 und Geometry-Stufe in der Pipeline. Begradigen erledigt (2026-11-19). Offen bleiben Drehen 90° und Spiegeln.
+
 - [ ] Crop mit Seitenverhältnissen, Begradigen, Drehen 90°, Spiegeln
-- [ ] Crop-Overlay mit Drittel-Raster und Handles
+- [x] Crop-Overlay mit Drittel-Raster und Handles
 - [ ] Perspektivkorrektur (vertikal/horizontal)
 
 ## M4 — Presets, Kurven, HSL, Color Grading
 
-- [ ] Preset-Modell, Intensität, mitgelieferte Presets (≥ 20)
-- [ ] Presets-Panel mit Live-Thumbnails, Sammlungen, Favoriten
+- [x] Preset-Modell, Intensität, mitgelieferte Presets (≥ 20) (2026-11-21: 23 Presets in 5 Sammlungen, Intensität 0–150 %, Schema v9 `look`; 2026-11-28: 38 Presets in 7 Sammlungen, neu „Kinolook“ und „Kreativ“ sowie Noir/Sepia/Infrarot; danach alle Looks mit R/G/B-Kanalkurven, Körnung und Fade neu abgestimmt, Schema v15)
+- [x] Presets-Panel mit Live-Thumbnails, Sammlungen (2026-11-21)
+- [ ] Favoriten im Presets-Panel
 - [ ] Eigene Presets speichern (Gruppen-Auswahl), Import/Export `.fotopreset`
 - [ ] LUT-Import `.cube`
-- [ ] Kurven-Editor und Pipeline-Stufe
-- [ ] HSL-Kernel und Panel
-- [ ] Color-Grading-Kernel, `ColorWheel`, Panel
+- [x] Kurven-Editor und Pipeline-Stufe (2026-11-16: RGB/R/G/B plus Farbkurven Farbton/Farbton, Farbton/Sättigung, Farbton/Luminanz, Luminanz/Sättigung, Schema v7. Offen: Kurven-Presets)
+- [x] HSL-Kernel und Panel (2026-11-16)
+- [x] HSL-Pipette: Farbbereiche aus dem Foto wählen (2026-11-16)
+- [x] Weißabgleich-Werkzeuge: Pipette, Presets (Wie Aufnahme, Automatisch, Lichtquellen bei RAW), Kelvin-Anzeige bei RAW (2026-11-24. Offen: echter Kelvin-Bereich 2000–50000 K über `CIRAWFilter`)
+- [x] Color-Grading-Kernel, `ColorWheel`, Panel (2026-11-16)
 - [ ] Bearbeitung kopieren und einfügen (selektiv, auf Mehrfachauswahl)
 
 ## M5 — Details & Effekte
 
-- [ ] Schärfen, Rauschreduzierung (RAW: über `CIRAWFilter`, sonst Core Image)
+- [x] Schärfen (Betrag, Radius, Maskieren), Rauschreduzierung (Luminanz, Farbe) (2026-11-24, Schema v10). Offen: bei RAW über `CIRAWFilter` statt Core Image
+- [x] Vignette (Betrag, Mittelpunkt, Weichheit, Rundheit), bezogen auf den Zuschnitt (2026-11-24)
 - [ ] Klarheit, Struktur, Dunst entfernen
-- [ ] Vignette, Körnung (deterministisch, auflösungsunabhängig), Fade
+- [x] Körnung (deterministisch, auflösungsunabhängig), Fade (2026-11-28, Schema v15)
 
 ## M6 — Masken
 
-- [ ] Masken-Modell mit Komponenten (add/subtract/intersect), lokale Anpassungen
-- [ ] Linearer und radialer Verlauf mit Canvas-Handles
-- [ ] Pinsel (Malen, Radieren, Größe, Weichheit, Fluss)
-- [ ] Motiv, Person und Hintergrund per Vision mit Cache
+Stand 2026-11-16: Grundgerüst gebaut (Schema v5). Komponenten werden im Modell und Renderer kombiniert, in der UI hat jede Maske vorerst genau eine Komponente. Lokale Anpassungen: Belichtung, Kontrast, Lichter, Tiefen, Weiß, Schwarz, Temperatur, Tönung, Sättigung. Klarheit, Schärfe und Rauschen folgen mit M5.
+
+- [x] Masken-Modell mit Komponenten (add/subtract/intersect), lokale Anpassungen
+- [ ] UI zum Kombinieren mehrerer Komponenten in einer Maske
+- [x] Linearer und radialer Verlauf mit Canvas-Handles
+- [x] Pinsel (Malen, Radieren, Größe, Weichheit, Fluss)
+- [x] Lasso-Maske (freies Umranden, Hinzufügen/Abziehen, Weichheit) (2026-11-16)
+- [x] Motiv, Person und Hintergrund per Vision, Objektauswahl per Klick (Schema v11, 2026-11-24)
+- [ ] Erkennung über Sitzungen hinweg speichern (heute pro geöffnetem Foto neu, ca. 0,5–1 s); ADR, falls die berechnete Maske im Katalog liegen soll
+- [x] Beliebiges Objekt antippen und mit weiteren Klicks nachbessern (`GenerateIterativeSegmentationRequest`, macOS 27, Schema v12, 2026-11-25)
+- [ ] Objekt per Rechteck oder Kritzeln auswählen (die Vision-Anfrage kann `seedBox` und `seedScribbleBuffer`)
+- [x] Farben in Masken: Dynamik und Einfärben (Farbton + Stärke), Schema v13 (2026-11-25)
 - [ ] Luminanzbereich
-- [ ] Masken-Overlay (`O`), Maskenliste, Invertieren, Deckkraft
+- [x] Masken-Overlay (`O`), Maskenliste, Invertieren, Deckkraft
 
 ## M7 — Release 1.0 Polish
 

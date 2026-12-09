@@ -62,11 +62,17 @@ public enum EditorTool: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// The recipe group edited by this tool's generated slider panel, if any.
+    /// The recipe group edited by this tool (drives the "modified" dot and reset), if any.
     var adjustmentGroup: AdjustmentGroup? {
         switch self {
+        case .crop: .geometry
         case .light: .light
         case .color: .color
+        case .hsl: .hsl
+        case .colorGrading: .colorGrading
+        case .curves: .curves
+        case .detail: .detail
+        case .effects: .effects
         default: nil
         }
     }
@@ -74,11 +80,7 @@ public enum EditorTool: String, CaseIterable, Identifiable, Sendable {
     /// Milestone in docs/ROADMAP.md that delivers this tool.
     var plannedMilestone: String? {
         switch self {
-        case .light, .color: nil
-        case .crop: "M3"
-        case .presets, .hsl, .colorGrading, .curves: "M4"
-        case .detail, .effects: "M5"
-        case .masks: "M6"
+        case .presets, .crop, .light, .color, .hsl, .colorGrading, .curves, .masks, .detail, .effects: nil
         }
     }
 }

@@ -33,6 +33,17 @@ struct EditRecipeTests {
         #expect(recipe[parameter] == range.lowerBound)
     }
 
+    @Test func aspectChoiceAloneIsNeutral() {
+        var recipe = EditRecipe()
+        recipe.geometry.cropAspect = CropAspect(preset: .original)
+        #expect(recipe.isNeutral(.geometry))
+        recipe.geometry.crop.width = 0.5
+        #expect(!recipe.isNeutral(.geometry))
+        #expect(!recipe.isNeutral)
+        recipe.reset(.geometry)
+        #expect(recipe.isNeutral)
+    }
+
     @Test func resetGroupOnlyAffectsThatGroup() {
         var recipe = EditRecipe()
         recipe[.exposure] = 1
@@ -83,6 +94,52 @@ struct RecipeCoderTests {
         #expect(recipe[.exposure] == 1.5)
         #expect(recipe[.shadows] == 30)
         #expect(recipe[.vibrance] == 25)
+        // Migrated through every step: no crop, neutral later groups.
+        #expect(recipe.schemaVersion == EditRecipe.currentSchemaVersion)
+        #expect(recipe.geometry == GeometryAdjustments())
+    }
+
+    @Test func decodesSchemaVersion2Fixture() throws {
+        let json = """
+            {
+              "schemaVersion": 2,
+              "geometry": {
+                "crop": { "x": 0.1, "y": 0.2, "width": 0.5, "height": 0.6 },
+                "cropAspect": { "preset": "ratio3x2", "orientation": "portrait" }
+              },
+              "light": { "exposure": 0, "contrast": 0, "highlights": 0, "shadows": 0, "whites": 0, "blacks": 0 },
+              "color": { "temperature": 0, "tint": 0, "vibrance": 0, "saturation": 0 }
+            }
+            """
+        let recipe = try RecipeCoder.decode(Data(json.utf8))
+        #expect(recipe.geometry.crop == NormalizedRect(x: 0.1, y: 0.2, width: 0.5, height: 0.6))
+        #expect(recipe.geometry.cropAspect == CropAspect(preset: .ratio3x2, orientation: .portrait))
+        #expect(!recipe.isNeutral(.geometry))
+    }
+
+    /// Builds without crop wrote v3–v5 recipes that have no `geometry` key.
+    @Test func decodesLaterVersionWithoutGeometry() throws {
+        let json = """
+            {
+              "schemaVersion": 5,
+              "light": { "exposure": 0.5, "contrast": 0, "highlights": 0, "shadows": 0, "whites": 0, "blacks": 0 },
+              "color": { "temperature": 0, "tint": 0, "vibrance": 0, "saturation": 0 },
+              "hsl": \(try String(decoding: JSONEncoder().encode(HSLAdjustments()), as: UTF8.self)),
+              "colorGrading": \(try String(decoding: JSONEncoder().encode(ColorGrading()), as: UTF8.self)),
+              "masks": []
+            }
+            """
+        let recipe = try RecipeCoder.decode(Data(json.utf8))
+        #expect(recipe.geometry == GeometryAdjustments())
+        #expect(recipe[.exposure] == 0.5)
+        #expect(recipe.schemaVersion == EditRecipe.currentSchemaVersion)
+    }
+
+    @Test func cropRoundTrip() throws {
+        var recipe = EditRecipe()
+        recipe.geometry.crop = NormalizedRect(x: 0.25, y: 0, width: 0.5, height: 1)
+        recipe.geometry.cropAspect = CropAspect(preset: .square)
+        #expect(try RecipeCoder.decode(try RecipeCoder.encode(recipe)) == recipe)
     }
 
     @Test func rejectsFutureSchemaVersion() {

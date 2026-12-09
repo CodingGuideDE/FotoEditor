@@ -111,7 +111,13 @@ public struct AdjustmentSlider: View {
             .onAppear { trackWidth = width }
             .onChange(of: width) { _, newWidth in trackWidth = newWidth }
         }
-        .frame(height: DS.Size.sliderKnob)
+        // The grab area is `sliderHitHeight` tall around the thin track and the knob. The negative
+        // padding keeps the layout as tall as the visible knob, so the larger area reaches into the
+        // spacing around the slider instead of pushing the panels apart.
+        .frame(height: DS.Size.sliderHitHeight)
+        .contentShape(Rectangle())
+        .padding(.vertical, -(DS.Size.sliderHitHeight - DS.Size.sliderKnob) / 2)
+        .pointerStyle(dragStartValue == nil ? .grabIdle : .grabActive)
     }
 
     @ViewBuilder
@@ -184,7 +190,9 @@ public struct AdjustmentSlider: View {
     VStack(spacing: DS.Spacing.m) {
         AdjustmentSlider("Exposure", value: $exposure, in: -5...5, step: 0.01) { String(format: "%+.2f", $0) }
         AdjustmentSlider("Contrast", value: $contrast, in: -100...100) { String(format: "%+.0f", $0) }
-        AdjustmentSlider("Temperature", value: $temperature, in: -100...100, trackStyle: .gradient(Color.temperatureTrack)) {
+        AdjustmentSlider(
+            "Temperature", value: $temperature, in: -100...100, trackStyle: .gradient(Color.temperatureTrack)
+        ) {
             String(format: "%+.0f", $0)
         }
     }

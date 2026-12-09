@@ -10,22 +10,26 @@ public enum ExportMetadata {
     public static let softwareName = "FotoEditor"
 
     // Computed (not stored): CFString arrays are not Sendable.
-    private static var copiedDictionaries: [CFString] {[
-        kCGImagePropertyTIFFDictionary,
-        kCGImagePropertyExifDictionary,
-        kCGImagePropertyExifAuxDictionary,
-        kCGImagePropertyGPSDictionary,
-        kCGImagePropertyIPTCDictionary,
-    ]}
+    private static var copiedDictionaries: [CFString] {
+        [
+            kCGImagePropertyTIFFDictionary,
+            kCGImagePropertyExifDictionary,
+            kCGImagePropertyExifAuxDictionary,
+            kCGImagePropertyGPSDictionary,
+            kCGImagePropertyIPTCDictionary,
+        ]
+    }
 
     /// IPTC fields that describe where the photo was taken.
-    private static var iptcLocationKeys: [CFString] {[
-        kCGImagePropertyIPTCCity,
-        kCGImagePropertyIPTCSubLocation,
-        kCGImagePropertyIPTCProvinceState,
-        kCGImagePropertyIPTCCountryPrimaryLocationCode,
-        kCGImagePropertyIPTCCountryPrimaryLocationName,
-    ]}
+    private static var iptcLocationKeys: [CFString] {
+        [
+            kCGImagePropertyIPTCCity,
+            kCGImagePropertyIPTCSubLocation,
+            kCGImagePropertyIPTCProvinceState,
+            kCGImagePropertyIPTCCountryPrimaryLocationCode,
+            kCGImagePropertyIPTCCountryPrimaryLocationName,
+        ]
+    }
 
     /// Metadata properties for `CGImageDestinationAddImage`, filtered by `policy`.
     public static func properties(from url: URL, policy: ExportSettings.MetadataPolicy) -> [CFString: Any] {

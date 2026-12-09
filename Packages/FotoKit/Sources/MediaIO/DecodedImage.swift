@@ -11,4 +11,7 @@ public struct DecodedImage: @unchecked Sendable {
     public let originalPixelSize: CGSize
     /// The detected file type (from the file's content, not just its extension).
     public let contentType: UTType
+    /// The camera's white balance in Kelvin for RAW files (`CIRAWFilter.neutralTemperature` as
+    /// decoded), `nil` for other formats. The Color panel shows Kelvin relative to it.
+    public var asShotTemperature: Double? = nil
 }

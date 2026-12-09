@@ -7,29 +7,68 @@ import Foundation
 /// properties requires bumping `currentSchemaVersion` and adding a migration
 /// in `RecipeCoder`.
 public struct EditRecipe: Codable, Sendable, Hashable {
-    public static let currentSchemaVersion = 1
+    /// Version history: 1 = light + color; 2 = geometry (crop, M3); 3 = HSL + color grading;
+    /// 4 = HSL color ranges picked with the pipette; 5 = masks (local adjustments);
+    /// 6 = lasso masks (new mask component kind); 7 = curves; 8 = straighten (`geometry.straighten`);
+    /// 9 = applied preset (`look`); 10 = sharpening, noise reduction and vignette (`detail`, `effects`);
+    /// 11 = subject, person and background masks (new mask component kind `subject`);
+    /// 12 = object masks picked by clicks (new mask component kind `object`);
+    /// 13 = more colors in masks (`vibrance`, `colorHue`, `colorAmount` in mask adjustments);
+    /// 14 = feather of object masks (`ObjectMask.feather`);
+    /// 15 = grain and fade (`effects`), per-channel base curves of the applied preset (`look.baseCurves`);
+    /// 16 = masks hold every adjustment group except geometry (`LocalAdjustments` groups).
+    public static let currentSchemaVersion = 16
 
     public var schemaVersion: Int = EditRecipe.currentSchemaVersion
+    /// Added in schema 2.
+    public var geometry = GeometryAdjustments()
     public var light = LightAdjustments()
     public var color = ColorAdjustments()
+    public var hsl = HSLAdjustments()
+    public var colorGrading = ColorGrading()
+    /// Local adjustments, applied in order (stage 10 of the pipeline).
+    public var masks: [LocalAdjustmentMask] = []
+    /// Tone and color curves (stage 7). Added in schema 7.
+    public var curves = CurveAdjustments()
+    /// The applied preset and its intensity (EditRecipe+Presets). Its values are already part of
+    /// the groups above; this only remembers where they came from. Added in schema 9.
+    public var look: LookReference?
+    /// Sharpening and noise reduction (stage 11). Added in schema 10.
+    public var detail = DetailAdjustments()
+    /// Vignette (stage 12). Added in schema 10; grain and fade in schema 15.
+    public var effects = EffectsAdjustments()
 
     public init() {}
 
+    /// A recipe with masks is not neutral even if the masks have no adjustments yet:
+    /// the user has started drawing them, and they must be saved.
     public var isNeutral: Bool {
-        light.isNeutral && color.isNeutral
+        AdjustmentGroup.allCases.allSatisfy(isNeutral) && masks.isEmpty
     }
 
     public func isNeutral(_ group: AdjustmentGroup) -> Bool {
         switch group {
+        case .geometry: geometry.isNeutral
         case .light: light.isNeutral
         case .color: color.isNeutral
+        case .hsl: hsl.isNeutral
+        case .colorGrading: colorGrading.isNeutral
+        case .curves: curves.isNeutral
+        case .detail: detail.isNeutral
+        case .effects: effects.isNeutral
         }
     }
 
     public mutating func reset(_ group: AdjustmentGroup) {
         switch group {
+        case .geometry: geometry = GeometryAdjustments()
         case .light: light = LightAdjustments()
         case .color: color = ColorAdjustments()
+        case .hsl: hsl = HSLAdjustments()
+        case .colorGrading: colorGrading = ColorGrading()
+        case .curves: curves = CurveAdjustments()
+        case .detail: detail = DetailAdjustments()
+        case .effects: effects = EffectsAdjustments()
         }
     }
 
@@ -55,6 +94,37 @@ public struct EditRecipe: Codable, Sendable, Hashable {
         case .tint: \.color.tint
         case .vibrance: \.color.vibrance
         case .saturation: \.color.saturation
+        case .gradingBalance: \.colorGrading.balance
+        case .gradingBlending: \.colorGrading.blending
+        case .sharpenAmount: \.detail.sharpenAmount
+        case .sharpenRadius: \.detail.sharpenRadius
+        case .sharpenMasking: \.detail.sharpenMasking
+        case .noiseReductionLuminance: \.detail.noiseReductionLuminance
+        case .noiseReductionColor: \.detail.noiseReductionColor
+        case .vignetteAmount: \.effects.vignetteAmount
+        case .vignetteMidpoint: \.effects.vignetteMidpoint
+        case .vignetteFeather: \.effects.vignetteFeather
+        case .vignetteRoundness: \.effects.vignetteRoundness
+        case .grainAmount: \.effects.grainAmount
+        case .grainSize: \.effects.grainSize
+        case .grainRoughness: \.effects.grainRoughness
+        case .fade: \.effects.fade
+        default:
+            if let target = parameter.hslTarget {
+                switch target.component {
+                case .hue: \.hsl[target.band].hue
+                case .saturation: \.hsl[target.band].saturation
+                case .luminance: \.hsl[target.band].luminance
+                }
+            } else if let target = parameter.wheelTarget {
+                switch target.component {
+                case .hue: \.colorGrading[target.wheel].hue
+                case .saturation: \.colorGrading[target.wheel].saturation
+                case .luminance: \.colorGrading[target.wheel].luminance
+                }
+            } else {
+                preconditionFailure("No storage for parameter \(parameter)")
+            }
         }
     }
 }

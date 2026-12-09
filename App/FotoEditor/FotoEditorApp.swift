@@ -18,6 +18,7 @@ struct FotoEditorApp: App {
         .windowToolbarStyle(.unified)
         .commands {
             FileCommands(model: model)
+            LibraryCommands(model: model)
             EditorCommands()
         }
     }

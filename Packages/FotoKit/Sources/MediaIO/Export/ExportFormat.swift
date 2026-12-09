@@ -15,6 +15,9 @@ public struct ExportFormat: Sendable, Hashable, Identifiable {
     /// Bits per channel the format stores when given a high-bit-depth image (16, or 10 for HEIC/AVIF).
     /// `nil` when the format only stores 8 bits.
     public let highBitDepth: Int?
+    /// Highest `kCGImageDestinationLossyCompressionQuality` the encoder accepts. Some encoders
+    /// (AVIF on macOS 26) reject exactly 1.0 (lossless) but accept 0.9999.
+    public private(set) var maximumQuality: Double = 1.0
 
     public var id: String { type.identifier }
     public var fileExtension: String { type.preferredFilenameExtension ?? "img" }
@@ -41,13 +44,28 @@ public struct ExportFormat: Sendable, Hashable, Identifiable {
         return formats
     }()
 
-    /// Formats that can actually be written on this Mac. Computed once (runs a tiny encode per format).
-    public static let available: [ExportFormat] = known.filter { format in
-        SupportedFormats.exportTypes.contains(format.type) && canEncode(format.type)
+    init(type: UTType, displayName: String, isLossy: Bool, highBitDepth: Int?) {
+        self.type = type
+        self.displayName = displayName
+        self.isLossy = isLossy
+        self.highBitDepth = highBitDepth
+    }
+
+    /// Formats that can actually be written on this Mac, with their probed maximum quality.
+    /// Computed once (runs a few tiny in-memory encodes per format).
+    public static let available: [ExportFormat] = known.compactMap { format in
+        guard SupportedFormats.exportTypes.contains(format.type), canEncode(format.type, quality: nil) else {
+            return nil
+        }
+        var probed = format
+        if format.isLossy, !canEncode(format.type, quality: 1.0) {
+            probed.maximumQuality = canEncode(format.type, quality: 0.9999) ? 0.9999 : 0.95
+        }
+        return probed
     }
 
     /// Encodes a 2×2 image in memory to find out whether the encoder really works.
-    private static func canEncode(_ type: UTType) -> Bool {
+    private static func canEncode(_ type: UTType, quality: Double?) -> Bool {
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
             let context = CGContext(
                 data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0, space: space,
@@ -58,7 +76,8 @@ public struct ExportFormat: Sendable, Hashable, Identifiable {
         guard let destination = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else {
             return false
         }
-        CGImageDestinationAddImage(destination, image, nil)
+        let properties = quality.map { [kCGImageDestinationLossyCompressionQuality: $0] as CFDictionary }
+        CGImageDestinationAddImage(destination, image, properties)
         return CGImageDestinationFinalize(destination) && data.length > 0
     }
 }

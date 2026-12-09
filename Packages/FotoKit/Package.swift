@@ -53,6 +53,7 @@ let package = Package(
         .target(
             name: "Library",
             dependencies: ["EditModel", "MediaIO"],
+            resources: [.process("Resources")],
             swiftSettings: strictSettings
         ),
 
@@ -78,5 +79,8 @@ let package = Package(
         .testTarget(name: "EditModelTests", dependencies: ["EditModel"]),
         .testTarget(name: "MediaIOTests", dependencies: ["MediaIO"]),
         .testTarget(name: "RenderEngineTests", dependencies: ["RenderEngine", "MediaIO", "EditModel"]),
+        .testTarget(name: "MaskingTests", dependencies: ["Masking", "EditModel"]),
+        .testTarget(name: "LibraryTests", dependencies: ["Library", "MediaIO", "EditModel"]),
+        .testTarget(name: "EditorUITests", dependencies: ["EditorUI", "EditModel", "MediaIO", "RenderEngine"]),
     ]
 )

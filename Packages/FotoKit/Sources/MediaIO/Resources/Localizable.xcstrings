@@ -1,16 +1,6 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "“%@” could not be read. The file may be damaged or the camera is not yet supported by macOS.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„%@“ konnte nicht gelesen werden. Die Datei ist eventuell beschädigt oder die Kamera wird von macOS noch nicht unterstützt."
-          }
-        }
-      }
-    },
     "The RAW format of “%@” is not yet supported by macOS (camera: %@).": {
       "localizations": {
         "de": {
@@ -23,6 +13,46 @@
           "stringUnit": {
             "state": "translated",
             "value": "The RAW format of “%1$@” is not yet supported by macOS (camera: %2$@)."
+          }
+        }
+      }
+    },
+    "The photo could not be rendered for export.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Foto konnte für den Export nicht berechnet werden."
+          }
+        }
+      }
+    },
+    "The photo could not be saved as %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Foto konnte nicht als %@ gespeichert werden."
+          }
+        }
+      }
+    },
+    "“%@” could not be read. The file may be damaged or the camera is not yet supported by macOS.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ konnte nicht gelesen werden. Die Datei ist eventuell beschädigt oder die Kamera wird von macOS noch nicht unterstützt."
+          }
+        }
+      }
+    },
+    "“%@” could not be written. Check that the folder is writable.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ konnte nicht geschrieben werden. Prüfe, ob der Ordner beschreibbar ist."
           }
         }
       }

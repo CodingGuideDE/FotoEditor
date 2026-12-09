@@ -55,14 +55,16 @@ public struct ResolvedExportOptions: @unchecked Sendable {
 
     public init(settings: ExportSettings, format: ExportFormat, source: ExportSourceInfo) {
         self.format = format
-        self.quality = min(max(settings.quality, 0), 1)
+        self.quality = min(max(settings.quality, 0), format.maximumQuality)
         self.hasAlpha = source.hasAlpha && !format.isLossy
         self.bitsPerComponent = Self.resolveBitDepth(settings.bitDepth, format: format, source: source)
         self.colorSpace = Self.resolveColorSpace(settings.colorSpace, source: source)
         self.pixelSize = Self.resolvePixelSize(settings.size, source: source.pixelSize)
     }
 
-    private static func resolveBitDepth(_ option: ExportSettings.BitDepth, format: ExportFormat, source: ExportSourceInfo) -> Int {
+    private static func resolveBitDepth(
+        _ option: ExportSettings.BitDepth, format: ExportFormat, source: ExportSourceInfo
+    ) -> Int {
         guard format.supportsHighBitDepth else { return 8 }
         switch option {
         case .eight: return 8
@@ -71,7 +73,9 @@ public struct ResolvedExportOptions: @unchecked Sendable {
         }
     }
 
-    private static func resolveColorSpace(_ option: ExportSettings.ColorSpaceOption, source: ExportSourceInfo) -> CGColorSpace {
+    private static func resolveColorSpace(_ option: ExportSettings.ColorSpaceOption, source: ExportSourceInfo)
+        -> CGColorSpace
+    {
         let name: CFString
         switch option {
         case .sRGB: name = CGColorSpace.sRGB

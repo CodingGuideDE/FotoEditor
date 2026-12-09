@@ -87,6 +87,20 @@ struct ImageSourceLoaderTests {
         #expect(max(preview.image.extent.width, preview.image.extent.height) <= 100)
     }
 
+    @Test func thumbnailIsOrientedAndBounded() throws {
+        let url = try factory.writeImage(width: 400, height: 200, type: .jpeg, orientation: 6)
+        let thumbnail = try ImageSourceLoader.thumbnail(url: url, maxPixelSize: 100)
+        #expect(thumbnail.height > thumbnail.width)
+        #expect(max(thumbnail.width, thumbnail.height) <= 100)
+    }
+
+    @Test func thumbnailRejectsNonImages() throws {
+        let url = try factory.writeFile("notes.txt")
+        #expect(throws: ImageLoadingError.unsupportedFormat("notes.txt")) {
+            try ImageSourceLoader.thumbnail(url: url, maxPixelSize: 100)
+        }
+    }
+
     @Test func rejectsUnknownExtension() throws {
         let url = try factory.writeFile("notes.xyz123")
         #expect(throws: ImageLoadingError.unsupportedFormat("notes.xyz123")) {

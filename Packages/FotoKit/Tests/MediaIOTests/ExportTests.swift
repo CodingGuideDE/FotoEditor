@@ -32,7 +32,8 @@ private func gradient(width: Int = 64, height: Int = 32) -> CIImage {
         name: "CILinearGradient",
         parameters: [
             "inputPoint0": CIVector(x: 0, y: 0), "inputPoint1": CIVector(x: CGFloat(width), y: 0),
-            "inputColor0": CIColor(red: 0.05, green: 0.1, blue: 0.3), "inputColor1": CIColor(red: 0.95, green: 0.6, blue: 0.2),
+            "inputColor0": CIColor(red: 0.05, green: 0.1, blue: 0.3),
+            "inputColor1": CIColor(red: 0.95, green: 0.6, blue: 0.2),
         ])!.outputImage!.cropped(to: CGRect(x: 0, y: 0, width: width, height: height))
 }
 
@@ -59,6 +60,15 @@ struct ExportFormatTests {
 }
 
 struct ResolvedExportOptionsTests {
+    @Test func qualityIsClampedToEncoderMaximum() throws {
+        for format in ExportFormat.available {
+            let options = ResolvedExportOptions(settings: ExportSettings(), format: format, source: source())
+            #expect(options.quality <= format.maximumQuality)
+        }
+        let avif = try #require(ExportFormat.known.first { $0.displayName == "AVIF" })
+        #expect(ResolvedExportOptions(settings: ExportSettings(), format: avif, source: source()).quality == 1.0)
+    }
+
     @Test func jpegIsAlwaysEightBit() {
         var settings = ExportSettings()
         settings.bitDepth = .high
@@ -68,38 +78,53 @@ struct ResolvedExportOptionsTests {
     @Test func matchSourceKeepsHighBitDepth() {
         let settings = ExportSettings()
         #expect(ResolvedExportOptions(settings: settings, format: .png, source: source(bits: 8)).bitsPerComponent == 8)
-        #expect(ResolvedExportOptions(settings: settings, format: .png, source: source(bits: 16)).bitsPerComponent == 16)
-        #expect(ResolvedExportOptions(settings: settings, format: .tiff, source: source(isRAW: true)).bitsPerComponent == 16)
+        #expect(
+            ResolvedExportOptions(settings: settings, format: .png, source: source(bits: 16)).bitsPerComponent == 16)
+        #expect(
+            ResolvedExportOptions(settings: settings, format: .tiff, source: source(isRAW: true)).bitsPerComponent == 16
+        )
         #expect(ResolvedExportOptions(settings: settings, format: .heic, source: source(bits: 10)).storedBitDepth == 10)
     }
 
     @Test func colorSpaceMatchesSourceOrFallsBack() {
         let settings = ExportSettings()
-        let adobe = ResolvedExportOptions(settings: settings, format: .jpeg, source: source(colorSpace: CGColorSpace.adobeRGB1998))
+        let adobe = ResolvedExportOptions(
+            settings: settings, format: .jpeg, source: source(colorSpace: CGColorSpace.adobeRGB1998))
         #expect(adobe.colorSpaceName == "Adobe RGB (1998)")
         let raw = ResolvedExportOptions(settings: settings, format: .jpeg, source: source(isRAW: true, colorSpace: nil))
         #expect(raw.colorSpaceName == "Display P3")
-        let gray = ResolvedExportOptions(settings: settings, format: .jpeg, source: source(colorSpace: CGColorSpace.genericGrayGamma2_2))
+        let gray = ResolvedExportOptions(
+            settings: settings, format: .jpeg, source: source(colorSpace: CGColorSpace.genericGrayGamma2_2))
         #expect(gray.colorSpaceName == "sRGB")
-        let linear = ResolvedExportOptions(settings: settings, format: .png, source: source(colorSpace: CGColorSpace.extendedLinearSRGB))
+        let linear = ResolvedExportOptions(
+            settings: settings, format: .png, source: source(colorSpace: CGColorSpace.extendedLinearSRGB))
         #expect(linear.colorSpaceName == "sRGB")
     }
 
     @Test func explicitColorSpace() {
         var settings = ExportSettings()
         settings.colorSpace = .proPhotoRGB
-        #expect(ResolvedExportOptions(settings: settings, format: .tiff, source: source()).colorSpaceName == "ProPhoto RGB")
+        #expect(
+            ResolvedExportOptions(settings: settings, format: .tiff, source: source()).colorSpaceName == "ProPhoto RGB")
     }
 
     @Test func sizes() {
         var settings = ExportSettings()
-        #expect(ResolvedExportOptions(settings: settings, format: .jpeg, source: source()).pixelSize == CGSize(width: 4000, height: 3000))
+        #expect(
+            ResolvedExportOptions(settings: settings, format: .jpeg, source: source()).pixelSize
+                == CGSize(width: 4000, height: 3000))
         settings.size = .longEdge(2000)
-        #expect(ResolvedExportOptions(settings: settings, format: .jpeg, source: source()).pixelSize == CGSize(width: 2000, height: 1500))
+        #expect(
+            ResolvedExportOptions(settings: settings, format: .jpeg, source: source()).pixelSize
+                == CGSize(width: 2000, height: 1500))
         settings.size = .longEdge(10_000)  // never upscale
-        #expect(ResolvedExportOptions(settings: settings, format: .jpeg, source: source()).pixelSize == CGSize(width: 4000, height: 3000))
+        #expect(
+            ResolvedExportOptions(settings: settings, format: .jpeg, source: source()).pixelSize
+                == CGSize(width: 4000, height: 3000))
         settings.size = .percent(25)
-        #expect(ResolvedExportOptions(settings: settings, format: .jpeg, source: source()).pixelSize == CGSize(width: 1000, height: 750))
+        #expect(
+            ResolvedExportOptions(settings: settings, format: .jpeg, source: source()).pixelSize
+                == CGSize(width: 1000, height: 750))
     }
 
     @Test func alphaOnlyForLosslessFormats() {
@@ -118,7 +143,8 @@ struct ImageEncoderTests {
         var settings = ExportSettings()
         settings.bitDepth = .high
         settings.colorSpace = .displayP3
-        let options = ResolvedExportOptions(settings: settings, format: format, source: source(size: CGSize(width: 64, height: 32)))
+        let options = ResolvedExportOptions(
+            settings: settings, format: format, source: source(size: CGSize(width: 64, height: 32)))
         let url = directory.appendingPathComponent("out").appendingPathExtension(format.fileExtension)
         try ImageEncoder.write(gradient(), context: CIContext(), options: options, metadata: [:], to: url)
 
@@ -133,7 +159,8 @@ struct ImageEncoderTests {
     @Test func tiffIsCompressedLosslessly() throws {
         let directory = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let options = ResolvedExportOptions(settings: ExportSettings(), format: .tiff, source: source(size: CGSize(width: 64, height: 32)))
+        let options = ResolvedExportOptions(
+            settings: ExportSettings(), format: .tiff, source: source(size: CGSize(width: 64, height: 32)))
         let url = directory.appendingPathComponent("out.tiff")
         try ImageEncoder.write(gradient(), context: CIContext(), options: options, metadata: [:], to: url)
         let tiff = try #require(try properties(of: url)[kCGImagePropertyTIFFDictionary] as? [CFString: Any])
@@ -146,9 +173,11 @@ struct ImageEncoderTests {
         func size(quality: Double) throws -> Int {
             var settings = ExportSettings()
             settings.quality = quality
-            let options = ResolvedExportOptions(settings: settings, format: .jpeg, source: source(size: CGSize(width: 512, height: 256)))
+            let options = ResolvedExportOptions(
+                settings: settings, format: .jpeg, source: source(size: CGSize(width: 512, height: 256)))
             let url = directory.appendingPathComponent("q\(quality).jpg")
-            let noisy = CIFilter(name: "CIRandomGenerator")!.outputImage!.cropped(to: CGRect(x: 0, y: 0, width: 512, height: 256))
+            let noisy = CIFilter(name: "CIRandomGenerator")!.outputImage!.cropped(
+                to: CGRect(x: 0, y: 0, width: 512, height: 256))
             try ImageEncoder.write(noisy, context: CIContext(), options: options, metadata: [:], to: url)
             return try #require(try FileManager.default.attributesOfItem(atPath: url.path)[.size] as? Int)
         }
@@ -160,7 +189,8 @@ struct ImageEncoderTests {
         defer { try? FileManager.default.removeItem(at: directory) }
         let url = directory.appendingPathComponent("existing.png")
         try Data("keep me".utf8).write(to: url)
-        let options = ResolvedExportOptions(settings: ExportSettings(), format: .png, source: source(size: CGSize(width: 64, height: 32)))
+        let options = ResolvedExportOptions(
+            settings: ExportSettings(), format: .png, source: source(size: CGSize(width: 64, height: 32)))
         #expect(throws: ExportError.cannotWrite(fileName: "existing.png")) {
             try ImageEncoder.write(gradient(), context: CIContext(), options: options, metadata: [:], to: url)
         }
@@ -172,7 +202,9 @@ struct ExportMetadataTests {
     private let original: [CFString: Any] = [
         kCGImagePropertyOrientation: 6,
         kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFMake: "Canon", kCGImagePropertyTIFFOrientation: 6],
-        kCGImagePropertyExifDictionary: [kCGImagePropertyExifISOSpeedRatings: [200], kCGImagePropertyExifPixelXDimension: 6000],
+        kCGImagePropertyExifDictionary: [
+            kCGImagePropertyExifISOSpeedRatings: [200], kCGImagePropertyExifPixelXDimension: 6000,
+        ],
         kCGImagePropertyGPSDictionary: [kCGImagePropertyGPSLatitude: 48.1],
         kCGImagePropertyIPTCDictionary: [kCGImagePropertyIPTCCity: "München", kCGImagePropertyIPTCKeywords: ["Alpen"]],
         kCGImagePropertyMakerAppleDictionary: ["1": 2],
@@ -213,9 +245,13 @@ struct ExportNamingTests {
         let first = ExportNaming.destinationURL(in: directory, baseName: "IMG_1", format: .jpeg)
         #expect(first.lastPathComponent == "IMG_1.jpeg")
         try Data().write(to: first)
-        #expect(ExportNaming.destinationURL(in: directory, baseName: "IMG_1", format: .jpeg).lastPathComponent == "IMG_1 2.jpeg")
+        #expect(
+            ExportNaming.destinationURL(in: directory, baseName: "IMG_1", format: .jpeg).lastPathComponent
+                == "IMG_1 2.jpeg")
         // Different format → no clash.
-        #expect(ExportNaming.destinationURL(in: directory, baseName: "IMG_1", format: .png).lastPathComponent == "IMG_1.png")
+        #expect(
+            ExportNaming.destinationURL(in: directory, baseName: "IMG_1", format: .png).lastPathComponent == "IMG_1.png"
+        )
     }
 }
 

@@ -50,4 +50,10 @@ public enum KernelLibrary {
     static func colorKernel(named name: String) -> CIColorKernel? {
         kernels[name] as? CIColorKernel
     }
+
+    /// General kernels that read other images through samplers (e.g. lookup tables).
+    static func generalKernel(named name: String) -> CIKernel? {
+        guard let kernel = kernels[name], !(kernel is CIColorKernel), !(kernel is CIWarpKernel) else { return nil }
+        return kernel
+    }
 }

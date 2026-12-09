@@ -1,0 +1,16 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "The original of “%@” could not be found. It may have been moved, deleted or be on a disconnected drive.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Original von „%@“ wurde nicht gefunden. Es wurde eventuell verschoben, gelöscht oder liegt auf einem nicht verbundenen Laufwerk."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

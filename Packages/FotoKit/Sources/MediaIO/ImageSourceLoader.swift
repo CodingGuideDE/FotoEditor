@@ -111,7 +111,11 @@ public enum ImageSourceLoader {
         guard let image = filter.outputImage else {
             throw rawError(for: url)
         }
-        return DecodedImage(image: image, isRAW: true, originalPixelSize: oriented, contentType: type)
+        // Read before any change: without one, the filter decodes with the camera's white balance.
+        let asShot = Double(filter.neutralTemperature)
+        return DecodedImage(
+            image: image, isRAW: true, originalPixelSize: oriented, contentType: type,
+            asShotTemperature: asShot > 0 ? asShot : nil)
     }
 
     /// Names the camera when possible, so users know the camera (not the file) is the problem.

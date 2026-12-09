@@ -12,7 +12,7 @@ struct AdjustmentPanel: View {
         VStack(alignment: .leading, spacing: DS.Spacing.m) {
             SectionHeader(
                 title,
-                isModified: !session.recipe.isNeutral(group),
+                isModified: !session.adjustments.isNeutral(group),
                 resetLabel: String(localized: "Reset \(title)", bundle: .module)
             ) {
                 session.reset(group, actionName: String(localized: "Reset \(title)", bundle: .module))
@@ -24,25 +24,7 @@ struct AdjustmentPanel: View {
     }
 
     private func slider(for descriptor: ParameterDescriptor) -> some View {
-        let binding = Binding(
-            get: { session.value(of: descriptor.id) },
-            set: { session.setValue($0, for: descriptor.id) }
-        )
-        return AdjustmentSlider(
-            descriptor.title,
-            value: binding,
-            in: descriptor.range,
-            neutral: descriptor.neutral,
-            step: descriptor.step,
-            trackStyle: trackStyle(for: descriptor.id),
-            format: descriptor.formatted
-        ) { isEditing in
-            if isEditing {
-                session.beginInteraction()
-            } else {
-                session.endInteraction(actionName: String(localized: "Change \(descriptor.title)", bundle: .module))
-            }
-        }
+        ParameterSlider(parameter: descriptor.id, trackStyle: trackStyle(for: descriptor.id), session: session)
     }
 
     private func trackStyle(for parameter: ParameterID) -> AdjustmentSlider.TrackStyle {

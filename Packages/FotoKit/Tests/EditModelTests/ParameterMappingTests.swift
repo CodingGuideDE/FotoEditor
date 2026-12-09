@@ -7,7 +7,8 @@ struct ParameterMappingTests {
     @Test func neutralRecipeMapsToNeutralEngineValues() {
         let recipe = EditRecipe()
         let tone = ParameterMapping.tone(recipe.light)
-        #expect(tone == ParameterMapping.Tone(exposureEV: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0))
+        #expect(
+            tone == ParameterMapping.Tone(exposureEV: 0, contrast: 0, highlights: 0, shadows: 0, whites: 0, blacks: 0))
 
         let wb = ParameterMapping.whiteBalance(recipe.color)
         #expect(wb.targetTemperature == ParameterMapping.WhiteBalance.referenceTemperature)

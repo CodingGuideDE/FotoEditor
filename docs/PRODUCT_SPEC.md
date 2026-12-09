@@ -34,7 +34,7 @@ Die App hat zwei Hauptbereiche:
 1. **Bibliothek:** Sidebar (Alben, Zuletzt, Importe, Favoriten), Thumbnail-Grid und Filter.
 2. **Editor:** Canvas mit dem Foto, Werkzeugleiste mit Inspector rechts und optional ein Filmstreifen unten.
 
-Mit Doppelklick auf ein Thumbnail oder `↩` wechselt man in den Editor, mit `Esc` zurück zur Bibliothek. Layout-Details stehen in DESIGN_GUIDELINES.md.
+Die Bibliothek ist der Startbildschirm. Ein **einfacher Klick** auf ein Thumbnail öffnet das Foto im Editor (Entscheidung 2026-11-15, statt Doppelklick), mit `Esc` geht es zurück zur Bibliothek. Importieren (Drag & Drop, „Fotos importieren …“) fügt Fotos nur zur Bibliothek hinzu und öffnet sie **nicht**. Nur „Öffnen mit“ aus dem Finder importiert und öffnet direkt. Layout-Details stehen in DESIGN_GUIDELINES.md.
 
 ## 5. Werkzeugleiste (Tool Tabs)
 
@@ -46,9 +46,9 @@ Die Werkzeugleiste ist das zentrale Bedienelement. Jeder Tab öffnet sein Panel 
 | 2 | **Zuschneiden** | `crop.rotate` | Freistellen, Seitenverhältnisse, Begradigen, Drehen 90°, Spiegeln, Perspektive | P0 (Crop/Rotate), P1 (Perspektive) |
 | 3 | **Licht** | `sun.max` | Belichtung, Kontrast, Lichter, Tiefen, Weiß, Schwarz, Brillanz | P0 |
 | 4 | **Farbe** | `drop` | Weißabgleich (Temperatur/Tönung, Pipette, Presets), Dynamik, Sättigung | P0 |
-| 5 | **HSL** | `paintpalette` | Farbton, Sättigung und Luminanz für 8 Farbbereiche (Rot, Orange, Gelb, Grün, Aqua, Blau, Lila, Magenta) | P1 |
+| 5 | **HSL** | `paintpalette` | Farbton, Sättigung und Luminanz für 8 Farbbereiche (Rot, Orange, Gelb, Grün, Aqua, Blau, Lila, Magenta); zusätzlich bis zu 4 per Pipette aus dem Foto gewählte Farben mit einstellbarem Bereich um die Farbe | P1 |
 | 6 | **Color Grading** | `circle.lefthalf.filled` | Farbräder für Tiefen, Mitteltöne und Lichter plus Global, Balance, Überblendung | P1 |
-| 7 | **Kurven** | `chart.xyaxis.line` | Gradationskurven RGB, R, G, B mit Punkt-Editor und Kurven-Presets | P1 |
+| 7 | **Kurven** | `chart.xyaxis.line` | Gradationskurven RGB, R, G, B und Farbkurven Farbton/Farbton, Farbton/Sättigung, Farbton/Luminanz, Luminanz/Sättigung mit Punkt-Editor und Kurven-Presets | P1 |
 | 8 | **Details** | `circle.dotted` | Schärfen (Betrag, Radius, Maskieren), Rauschreduzierung (Luminanz, Farbe), Klarheit, Struktur, Dunst entfernen | P1 |
 | 9 | **Effekte** | `sparkles` | Vignette (Betrag, Mittelpunkt, Weichheit, Rundheit), Körnung (Menge, Größe, Rauheit), Fade | P1 |
 | 10 | **Masken** | `circle.dashed.inset.filled` | Lokale Anpassungen (siehe §7) | P1 |
@@ -72,7 +72,7 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 | Farbe | Dynamik, Sättigung | −100 … +100 | 0 |
 | HSL | Farbton / Sättigung / Luminanz je Band | −100 … +100 | 0 |
 | Color Grading | Farbton 0…360°, Sättigung 0…100, Luminanz −100…+100 je Rad; Balance −100…+100; Überblendung 0…100 | | 0 / 50 |
-| Kurven | bis zu 16 Punkte pro Kanal, Werte 0…1 | | Diagonale |
+| Kurven | bis zu 16 Punkte pro Kurve, Werte 0…1. Tonkurven: Ausgabe- über Eingabehelligkeit. Farbkurven: y = 0,5 heißt „keine Änderung“; Farbton/Farbton ±60°, Sättigung ×0…×2, Luminanz wie HSL ±100 | | Diagonale bzw. flache Linie |
 | Details | Schärfen 0…150, Radius 0.5…3.0, Maskieren 0…100; Rauschred. Luminanz und Farbe 0…100; Klarheit, Struktur, Dunst −100…+100 | | 0 |
 | Effekte | Vignette −100…+100, Mittelpunkt 0…100, Weichheit 0…100, Rundheit −100…+100; Körnung 0…100, Größe 0…100, Rauheit 0…100; Fade 0…100 | | 0 |
 | Geometrie | Begradigen −45…+45°, Drehung in 90°-Schritten, Spiegeln H/V, Perspektive vertikal/horizontal −100…+100, Crop-Rechteck normiert | | Identität |
@@ -84,11 +84,13 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 | Typ | Beschreibung | Prio |
 |---|---|---|
 | Pinsel | Malen und Radieren mit Größe, Weichheit, Fluss und Auto-Maske (kantenbewusst, P2) | P1 |
+| Lasso | Bereich mit der Maus frei umranden; die umrandete Fläche wird zur Maske. Mehrere Umrandungen pro Maske, Hinzufügen/Abziehen (⌥ wechselt), Weichheit nachträglich einstellbar | P1 |
 | Linearer Verlauf | Zwei Linien für Start und Ende, drehbar | P1 |
 | Radialer Verlauf | Ellipse mit Weichheit, invertierbar | P1 |
-| Motiv | Hauptmotiv per Vision (`VNGenerateForegroundInstanceMaskRequest`) | P1 |
-| Person | Personen-Segmentierung per Vision | P1 |
-| Hintergrund | Invertiertes Motiv | P1 |
+| Objekt | Beliebiges Objekt per Klick (Vision `GenerateIterativeSegmentationRequest`, **ab macOS 27**). Weitere Klicks fügen Bereiche hinzu, ⌥-Klick bzw. Modus „Entfernen“ nimmt Bereiche weg. Klick auf einen Punkt-Marker löscht ihn, „Neu beginnen“ löscht alle. Höchstens 13 Klicks pro Objekt (Grenze von Vision). Weichheit der Kante nachträglich einstellbar (2026-11-28). Das System lädt das Modell beim ersten Gebrauch (ca. 20 s). Unter macOS 26 nicht im Menü; vorhandene Objekt-Masken wirken dort nicht. | P1 |
+| Motiv | Alle Vordergrundobjekte per Vision (`VNGenerateForegroundInstanceMaskRequest`, klassenunabhängig). Ein Klick auf ein Objekt wählt nur dieses, ⇧-Klick fügt Objekte hinzu oder entfernt sie, „Alle auswählen“ setzt zurück. Das Objekt unter dem Mauszeiger wird hervorgehoben. | P1 |
+| Person | Personen per Vision (`VNGeneratePersonInstanceMaskRequest`, bis zu 4 einzeln), Auswahl per Klick wie bei Motiv | P1 |
+| Hintergrund | Invertiertes Motiv. Angeklickte Motive werden vom Hintergrund ausgenommen, die übrigen zählen dann zum Hintergrund. | P1 |
 | Himmel | Erfordert ein eigenes Core-ML-Modell, ADR nötig | P2 |
 | Luminanzbereich | Auswahl über einen Helligkeitsbereich mit weichen Rändern | P1 |
 | Farbbereich | Auswahl per Pipette und Toleranz | P2 |
@@ -96,7 +98,9 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 **Verhalten**
 
 - Eine Maske besteht aus **Komponenten**, die per Hinzufügen, Subtrahieren oder Schnittmenge kombiniert werden, z. B. Motiv minus Pinsel.
-- Jede Maske hat eigene Anpassungen: Belichtung, Kontrast, Lichter, Tiefen, Weiß, Schwarz, Temperatur, Tönung, Sättigung, Klarheit, Schärfe und Rauschen.
+- Jede Maske hat eigene Anpassungen: Belichtung, Kontrast, Lichter, Tiefen, Weiß, Schwarz, Temperatur, Tönung, Dynamik, Sättigung, **Einfärben** (Farbton 0–360° und Stärke 0–100, färbt den Bereich wie das globale Farbrad des Color Gradings), Klarheit, Schärfe und Rauschen.
+- **Alle Werkzeuge wirken auch auf eine Maske (2026-12-08):** Ist eine Maske ausgewählt, bearbeiten Licht, Farbe, HSL (mit Pipette), Color Grading, Kurven, Details und Effekte nur diese Maske. Voreinstellungen und Zuschneiden wirken immer auf das ganze Foto. Unten rechts im Canvas zeigt eine Kapsel „Bearbeite <Maskenname>“; ein Klick darauf öffnet die Maske im Masken-Tab, das ✕ oder `Esc` wählt sie ab, danach wirken die Werkzeuge wieder auf das ganze Foto.
+- Der Weißabgleich einer Maske lässt sich wie auf der Farb-Seite per **Pipette** und **Auto** setzen. Gemessen wird das Bild, wie es bei der Maske ankommt; Auto wertet nur den maskierten Bereich aus. Lichtquellen-Presets und Kelvin gibt es lokal nicht.
 - Weitere Optionen pro Maske: Invertieren, Deckkraft 0–100, Name, Ein/Aus.
 - Ein **Overlay** zeigt die Maske als rote Fläche; Taste `O` blendet es ein und aus.
 - Masken werden in **normierten Koordinaten des Originalbilds** gespeichert. Sie bleiben deshalb korrekt, wenn sich Crop oder Rotation ändern.
@@ -104,7 +108,7 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 
 ## 8. Presets
 
-- **Mitgelieferte Presets** in Sammlungen, z. B. „Natürlich“, „Film“, „Schwarzweiß“, „Warm“, „Kühl“. Etwa 20–30 Stück für 1.0.
+- **Mitgelieferte Presets** in Sammlungen, z. B. „Natürlich“, „Film“, „Kinolook“, „Kreativ“, „Schwarzweiß“, „Warm“, „Kühl“. Neben dezenten Grundlagen gibt es markante Looks (Teal & Orange, Bleach Bypass, Crossentwicklung, Noir …).
 - **Eigene Presets** entstehen aus der aktuellen Bearbeitung. Beim Speichern wählt man aus, welche Gruppen enthalten sind: Licht, Farbe, HSL, Kurven, Effekte. Geometrie und Masken sind standardmäßig nicht enthalten.
 - **Intensität 0–150 %** interpoliert zwischen dem Zustand vor dem Preset und dem Preset (über 100 % wird extrapoliert und begrenzt).
 - **Live-Thumbnails** der Presets werden mit dem aktuellen Foto gerendert, in niedriger Auflösung und gecacht.
@@ -133,6 +137,8 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 |---|---|
 | Import von Dateien und Ordnern per Open-Panel, Drag & Drop oder „Öffnen mit“. Dateien bleiben an ihrem Ort, die App speichert Bookmarks. | P0 |
 | Thumbnail-Grid mit Größenregler, Sortierung (Datum, Name, Bewertung) | P0 |
+| Fotos aus der Bibliothek entfernen (einzeln oder Auswahl per `⌘`-Klick, mit Bestätigung). Entfernt nur Katalogeintrag und Bearbeitung, die Originaldatei bleibt (2026-11-19) | P0 |
+| Fotos, deren Original gerade nicht erreichbar ist (z. B. Laufwerk getrennt), werden in der Übersicht ausgeblendet, nicht markiert. Katalogeintrag und Bearbeitung bleiben; sobald das Laufwerk wieder verbunden ist, erscheinen sie wieder (2026-11-24) | P0 |
 | Alben (manuell), Smart-Filter (bearbeitet, Favoriten, Format, Kamera) | P1 |
 | Filmstreifen im Editor | P1 |
 | Integration mit der Fotos-Mediathek über PhotoKit: Fotos öffnen und Bearbeitung nicht-destruktiv zurückschreiben (`PHAdjustmentData`) | P2 |
@@ -161,7 +167,7 @@ Ein Format, das nicht exportiert werden kann, erscheint nicht im Export-Dialog. 
 
 ## 12. Export
 
-- Formate gemäß §11. Optionen: Qualität, Bittiefe, Größe (Original, lange Kante, Megapixel, Prozent), Farbraum (sRGB, Display P3, Adobe RGB, ProPhoto RGB), Schärfen für Ausgabe (Bildschirm, Druck; P1).
+- Formate gemäß §11. **Mehrere Formate lassen sich gleichzeitig wählen** und werden mit identischen Einstellungen aus derselben Berechnung geschrieben. Die Ausgabe-Vorschau zeigt pro Format, was tatsächlich gespeichert wird (z. B. „JPEG · 8 Bit · Display P3 · 6000 × 4000 px · 100 %“). Optionen: Qualität, Bittiefe, Größe (Original, lange Kante, Megapixel, Prozent), Farbraum (sRGB, Display P3, Adobe RGB, ProPhoto RGB), Schärfen für Ausgabe (Bildschirm, Druck; P1).
 - **Metadaten:** alle behalten, Standort entfernen oder alle entfernen. Copyright und Urheber lassen sich ergänzen (P1).
 - Dateinamen-Schema mit Platzhaltern wie `{name}`, `{date}`, `{counter}` (P1).
 - **Stapel-Export** mehrerer Fotos mit Fortschrittsanzeige im Hintergrund (P1).

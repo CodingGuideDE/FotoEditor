@@ -13,7 +13,8 @@ public enum ImageLoadingError: Error, LocalizedError, Equatable {
             String(localized: "“\(name)” is not a supported image format.", bundle: .module)
         case .unreadable(let name):
             String(
-                localized: "“\(name)” could not be read. The file may be damaged or the camera is not yet supported by macOS.",
+                localized:
+                    "“\(name)” could not be read. The file may be damaged or the camera is not yet supported by macOS.",
                 bundle: .module)
         case .unsupportedCamera(let name, let camera):
             String(

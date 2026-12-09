@@ -35,7 +35,7 @@ Ziel: Die App soll sich anfühlen wie eine Apple-App aus der Fotos-Familie, mit 
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Inspector** rechts mit fester Breite von 300 pt, einklappbar (`⌥⌘I`). Bei eingeklapptem Inspector bekommt das Canvas die volle Breite.
+- **Inspector** rechts mit fester Breite von 340 pt (`Size.inspectorWidth`), einklappbar (`⌥⌘I`). Bei eingeklapptem Inspector bekommt das Canvas die volle Breite.
 - **ToolTabBar** oben im Inspector: eine Reihe von Icon-Buttons (SF Symbols, 28 × 28 pt Trefferfläche). Bei zu vielen Tabs für die Breite kommt eine zweite Zeile, kein Scrollen. Tooltip zeigt Name und Shortcut („Licht – 3“).
 - **Histogramm** unten im Inspector, einklappbar. Es bleibt sichtbar, während das Panel darüber scrollt.
 - **Canvas-Controls** (Zoom, Vorher/Nachher-Split, Masken-Overlay) schweben unten mittig über dem Canvas als **Liquid-Glass**-Kapsel (`.glassEffect()`). Sie blenden sich bei Mausinaktivität nach 2 s aus.
@@ -43,10 +43,14 @@ Ziel: Die App soll sich anfühlen wie eine Apple-App aus der Fotos-Familie, mit 
 
 ### 2.2 Bibliothek
 
-- `NavigationSplitView`: **Sidebar** (Mediathek, Zuletzt importiert, Favoriten, Bearbeitet, Alben) und **Grid**.
-- Grid mit quadratischen Thumbnails (Zuschnitt) oder Seitenverhältnis-treu (Umschalter). Größe per Slider in der Toolbar und `⌘+`/`⌘−`.
-- Badges auf Thumbnails sind dezent unten rechts: RAW, bearbeitet (`slider.horizontal.3`), Favorit.
-- Leerer Zustand: großes SF Symbol, ein Satz Text und ein primärer Button „Fotos importieren“ sowie der Hinweis „oder hierher ziehen“.
+- `NavigationSplitView`: **Sidebar** und **Grid**. Die Sidebar zeigt heute „Alle Fotos“, „Letzter Import“ (die Fotos des jüngsten Imports) und „Bearbeitet“, jeweils mit Anzahl. Favoriten und Alben kommen dazu, sobald der Katalog sie kennt (P1).
+- Grid mit quadratischen Thumbnails (Zuschnitt) oder Seitenverhältnis-treu (Segment-Umschalter in der Toolbar, der Wechsel ist animiert). Größe per Slider in der Toolbar und `⌘+`/`⌘−` (Menü Darstellung, nur in der Bibliothek aktiv; im Editor zoomen dieselben Tasten das Foto). Abstand zwischen Thumbnails 8 pt, **keine Dateinamen unter den Bildern**.
+- Sortierung (Menü in der Toolbar): **Datum** gruppiert nach Aufnahmetag (ohne EXIF-Datum: Importdatum), neueste zuerst, mit angehefteten Tagesüberschriften („Heute“, „Gestern“, „3. Dezember 2026“) auf Material-Hintergrund; **Name** in Finder-Reihenfolge ohne Gruppen. Sortierung, Sammlung und Darstellung bleiben über Neustarts erhalten.
+- Badges auf Thumbnails sind dezent unten rechts: RAW, bearbeitet (`slider.horizontal.3`), später Favorit. Beim Hover blenden sie aus, dafür gleitet der Dateiname auf einem dunklen Verlauf von unten ein.
+- Ein einfacher Klick auf ein Thumbnail öffnet das Foto (Hover: Skalierung 1,025 und 2-pt-`accent`-Rahmen). Das Thumbnail wächst dabei an die Stelle der Editor-Fläche (§3.4). Zurück in der Bibliothek steht das zuletzt geöffnete Foto im Blick.
+- Auswahl per `⌘`-Klick oder über den runden Knopf oben links, der beim Hover erscheint. Ausgewählt: Kachel schrumpft auf 0,93, 3-pt-`accent`-Rahmen, gefülltes Häkchen. Solange eine Auswahl besteht, schwebt unten mittig eine **Glas-Leiste** mit Anzahl, „Auswahl aufheben“ (`Esc`) und „Aus Bibliothek entfernen …“. Entfernen außerdem über das Kontextmenü (wirkt auf die ganze Auswahl, wenn das Foto dazugehört) oder `⌘⌫`, immer mit Bestätigungsdialog. Entfernt wird nur der Katalogeintrag samt Bearbeitung; die Originaldatei bleibt unverändert.
+- Drag & Drop auf das Fenster importiert nur und zeigt dabei eine `accent`-getönte Fläche mit gestricheltem Rahmen und der Kapsel „Zur Bibliothek hinzufügen“.
+- Leerer Zustand: großes SF Symbol, ein Satz Text und ein primärer Button „Fotos importieren“ sowie der Hinweis „oder hierher ziehen“. Eine leere Sammlung (z. B. noch nichts bearbeitet) zeigt `ContentUnavailableView`.
 
 ## 3. Design-Tokens
 
@@ -91,7 +95,7 @@ Es gilt ein 4-pt-Raster.
 | Token | Wert |
 |---|---|
 | `Spacing.xxs` / `xs` / `s` / `m` / `l` / `xl` | 2 / 4 / 8 / 12 / 16 / 24 |
-| Inspector-Innenabstand horizontal | 16 |
+| Inspector-Innenabstand horizontal (`Spacing.inspectorInset`) | 24, links und rechts |
 | Abstand zwischen Slidern | 12 |
 | Abstand zwischen Sektionen | 24 |
 | `Radius.small` / `medium` / `large` | 4 / 8 / 12 |
@@ -103,6 +107,7 @@ Es gilt ein 4-pt-Raster.
 - Standard: `.easeOut(duration: 0.2)`. Panel-Wechsel als Crossfade, kein Slide.
 - Kein Bounce, kein Federn bei Werkzeugen. Federn nur bei direkter Manipulation (Loslassen von Crop-Handles).
 - Bei **Reduce Motion** werden alle Übergänge zu sofortigen Wechseln oder reinen Fades.
+- Bibliothek (Tokens in `DesignSystem/LibraryTokens.swift`): Thumbnails erscheinen mit `.blurReplace` (0,3 s). Hover, Auswahl und Dateiname mit `Motion.standard`. Sortieren, Filtern, Entfernen und Größenänderung ordnen das Grid mit `Motion.gridReflow` (easeInOut 0,25 s) neu, entfernte Kacheln schrumpfen auf 0,8 und blenden aus. Die Auswahl-Leiste fährt mit `Motion.selectionBar` (0,28 s) von unten ein. Beim Öffnen wächst das Thumbnail mit `Motion.openZoom` (0,34 s, Kurve 0.2/0.8/0.2/1) zur Editor-Fläche und blendet dann aus; Bibliothek und Editor überblenden darunter.
 
 ## 4. Komponenten
 
@@ -115,6 +120,7 @@ Belichtung                         +0.35
 ```
 
 - **Aufbau:** Label links, Wert rechts in einer Zeile, darunter die Spur (2 pt hoch) mit Knopf (12 pt Kreis, weiß, dezenter Schatten).
+- **Greifbereich:** Unsichtbar 28 pt hoch um Spur und Knopf (`DS.Size.sliderHitHeight`), damit der Knopf leicht zu treffen ist. Er ragt in den Abstand zwischen den Slidern, ohne das Layout zu verändern. Der Mauszeiger zeigt dort eine Hand (geöffnet, beim Ziehen geschlossen).
 - **Füllung** vom **Neutralpunkt** zum Wert. Bei bipolaren Slidern liegt der Neutralpunkt in der Mitte, bei unipolaren links.
 - **Spezial-Spuren:** Temperatur (Blau → Gelb), Tönung (Grün → Magenta), HSL-Farbton (Verlauf der Nachbarfarben), Sättigung (Grau → Bandfarbe).
 - **Interaktion:**
@@ -149,10 +155,10 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 |---|---|
 | `ColorWheel` | Kreis mit Farbton-Ring. Der Punkt wird per Ziehen bewegt (Winkel = Farbton, Radius = Sättigung). Darunter ein Luminanz-Slider. Doppelklick setzt zurück. |
 | `CurveEditor` | quadratisch, Raster 4 × 4, Histogramm im Hintergrund. Klick fügt Punkt hinzu, Ziehen nach außen oder Doppelklick entfernt ihn. Kanalwahl als Segmented Control (RGB/R/G/B). |
-| `HSLBandPicker` | 8 farbige Kreise als Auswahl, darunter drei Slider für das gewählte Band. Alternativ eine Ansicht „Alle Farben“ mit Slidern je Band. |
+| `HSLBandPicker` | 8 farbige Kreise als Auswahl, darunter drei Slider für das gewählte Band. Alternativ eine Ansicht „Alle Farben“ mit Slidern je Band. Darunter eine Zeile mit Pipetten-Button (`eyedropper`, Toggle) und den gewählten Farben als Kreise in ihrer eigenen Farbe; für eine gewählte Farbe zusätzlich der Regler „Bereich“ und ein Entfernen-Button. Im Pipetten-Modus: Fadenkreuz-Cursor, Hinweis-Kapsel oben auf der Arbeitsfläche, Esc bricht ab. |
 | `PresetTile` | Thumbnail (4:3 oder 1:1) mit Name darunter. Die Auswahl ist ein 2-pt-`accent`-Rahmen. Gedrückt halten auf dem Thumbnail zeigt das Original. |
 | `MaskList` | Liste der Masken mit Mini-Thumbnail, Name, Ein/Aus-Auge. Darunter „+ Maske hinzufügen“ als Menü mit SF Symbols je Typ. |
-| `HistogramView` | RGB-Kurven additiv überlagert, 60 pt hoch. Klick schaltet zwischen RGB und Luminanz um. Clipping-Dreiecke an den Enden. |
+| `HistogramView` | RGB-Kurven additiv überlagert (`plusLighter`, Überlappung wird weiß), 60 pt hoch. Klick schaltet zwischen RGB und Luminanz um (gemerkt). Clipping-Dreiecke oben links (Tiefen, `clipShadows`) und oben rechts (Lichter, `clipHighlights`), grau, solange nichts beschnitten ist. Ein Klick auf ein Dreieck schaltet das Clipping-Overlay auf dem Foto um (wie `J`); bei aktivem Overlay haben die Dreiecke einen Rand. Skaliert auf den höchsten Bin ohne die beiden Randbins. |
 
 ## 5. Werkzeug-Panels
 
@@ -160,7 +166,8 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 - **Panels werden aus `ParameterDescriptor` generiert.** Es gibt keine handverdrahteten Slider-Listen. Ausnahmen sind nur Spezialkomponenten (Kurven, Farbräder, Masken, Crop).
 - **Presets-Panel:** Sammlungen als horizontale Chips oben, darunter ein Grid mit 2 Spalten. Ist ein Preset ausgewählt, erscheint unten fixiert ein Intensitäts-Slider.
 - **Crop-Panel:** Seitenverhältnis-Chips (Original, Frei, 1:1, 4:5, 3:2, 16:9, …, Hoch/Quer-Umschalter), Begradigen-Slider, Buttons für Drehen und Spiegeln. Auf dem Canvas liegen Drittel-Raster und Handles. Während des Croppens wird der Rest des Fensters abgedunkelt. `↩` übernimmt, `Esc` bricht ab.
-- **Masken-Panel:** oben die Maskenliste, darunter die Werkzeuge der aktiven Maskenkomponente (Pinselgröße usw.), darunter die lokalen Slider. Die aktive Maske ist auf dem Canvas mit Handles sichtbar.
+- **Masken-Panel:** oben die Maskenliste, darunter die Werkzeuge der aktiven Maskenkomponente (Pinselgröße usw.), darunter die lokalen Slider. Die aktive Maske ist auf dem Canvas mit Handles sichtbar. Umbenennen per Doppelklick auf eine Zeile oder Kontextmenü „Maske umbenennen …“: Inline-Textfeld, Return oder Wegklicken übernimmt, Esc verwirft, ein leerer Name behält den alten. Eine neue Objekt-Maske öffnet ihr Namensfeld sofort mit markiertem Namen: einfach tippen und Return drücken. Der erste Klick wählt die Maske sofort aus. Die lokalen Slider sind gruppiert wie die globalen Seiten: „Licht“, „Farbe“ (mit Weißabgleich-Zeile: „Auto“ und Pipette, wirken nur auf die Maske; ohne Lichtquellen-Presets und Kelvin, weil die Masken-Temperatur das schon abgeglichene Foto verschiebt) und „Tönungsfarbe“. Ein Hinweis unter der Überschrift „Anpassungen“ sagt, dass auch die anderen Werkzeuge die ausgewählte Maske bearbeiten.
+- **Maske in anderen Tabs:** Solange eine Maske ausgewählt ist, wirken Licht bis Effekte nur auf sie. Unten rechts im Canvas steht dann eine Liquid-Glass-Kapsel mit Masken-Symbol in Akzentfarbe, „Bearbeite <Name>“ (Klick öffnet den Masken-Tab) und einem ✕ (Maske abwählen, auch `Esc`). Im Farb-Panel ersetzt die Masken-Weißabgleich-Zeile (Auto + Pipette) das Preset-Menü; Kelvin entfällt.
 
 ## 6. Tastaturkürzel (verbindlich)
 
@@ -179,11 +186,15 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 | Bearbeitung kopieren / einfügen | `⇧⌘C` / `⇧⌘V` |
 | Alles zurücksetzen | `⇧⌘R` |
 | Exportieren | `⇧⌘E` |
-| Zurück zur Bibliothek | `Esc` |
+| Fotos importieren | `⇧⌘I` |
+| Zurück zur Bibliothek (wählt zuerst eine bearbeitete Maske ab, beim Zuschneiden bricht es ab) | `Esc` |
+| Aus Bibliothek entfernen (Auswahl) | `⌘⌫` |
 | Nächstes/vorheriges Foto | `→` / `←` (wenn kein Slider fokussiert ist) |
 | Pinselgröße | `[` / `]` |
 
 Alle Kürzel erscheinen in den Menüs der Menüleiste. Es gibt keine versteckten Kürzel.
+
+Kürzel **ohne** Modifier (Werkzeuge `1`–`9`, `M`, `O`, `[`, `]`, `\`, Return, Esc) sind aus, solange Text eingegeben wird (`EditorSession.isEditingText`), sonst würde Tippen das Werkzeug wechseln oder das Foto schließen. Wer ein neues Textfeld im Editor baut, muss diesen Zustand setzen.
 
 ## 7. Texte und Ton
 

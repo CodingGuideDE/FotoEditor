@@ -1,47 +1,100 @@
 import EditorUI
+import Library
 import LibraryUI
 import MediaIO
 import SwiftUI
 
-/// Switches between the welcome screen and the editor, and handles opening files.
+/// Switches between the library (start screen) and the editor, and handles importing files.
 struct RootView: View {
     @Bindable var model: AppModel
     @State private var isDropTargeted = false
+    /// The thumbnail currently zooming into the editor, if any.
+    @State private var zoomOrigin: PhotoOpenOrigin?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
             if let session = model.session {
                 EditorView(session: session, onClose: model.closePhoto)
-                    .id(session.url)
+                    .id(ObjectIdentifier(session))
+                    .transition(.opacity)
             } else {
-                WelcomeView(isDropTargeted: isDropTargeted) {
-                    model.isImporterPresented = true
-                }
-                .navigationTitle("FotoEditor")
+                LibraryView(
+                    library: model.library, thumbnails: model.thumbnails, isDropTargeted: isDropTargeted,
+                    selection: $model.librarySelection, thumbnailSize: $model.libraryThumbnailSize,
+                    scrollTarget: model.lastOpenedAssetID,
+                    onImport: { model.isImporterPresented = true },
+                    onOpen: open,
+                    onRemove: model.requestRemoval
+                )
+                .transition(.opacity)
+            }
+        }
+        .animation(OpenZoomOverlay.screenSwitch, value: model.session == nil)
+        .overlay {
+            if let zoomOrigin {
+                OpenZoomOverlay(origin: zoomOrigin) { self.zoomOrigin = nil }
             }
         }
         .fileImporter(
             isPresented: $model.isImporterPresented,
-            allowedContentTypes: SupportedFormats.importTypes
+            allowedContentTypes: SupportedFormats.importTypes + [.folder],
+            allowsMultipleSelection: true
         ) { result in
-            if case .success(let url) = result {
-                model.open(url)
+            if case .success(let urls) = result {
+                model.importPhotos(urls)
             }
         }
+        // Dropping only adds photos to the library; opening is a click on the thumbnail.
         .dropDestination(for: URL.self) { urls, _ in
-            guard let url = urls.first else { return false }
-            model.open(url)
+            guard !urls.isEmpty else { return false }
+            model.importPhotos(urls)
             return true
-        } isTargeted: { isDropTargeted = $0 }
+        } isTargeted: {
+            isDropTargeted = $0
+        }
         // Finder "Open With" / `open -a FotoEditor photo.jpg`
-        .onOpenURL { url in model.open(url) }
+        .onOpenURL { url in model.importAndOpen(url) }
+        .confirmationDialog(
+            removalTitle,
+            isPresented: Binding(get: { model.pendingRemoval != nil }, set: { if !$0 { model.pendingRemoval = nil } }),
+            titleVisibility: .visible
+        ) {
+            Button("Remove from Library", role: .destructive) { model.confirmRemoval() }
+            Button("Cancel", role: .cancel) { model.pendingRemoval = nil }
+        } message: {
+            Text("The original files stay on your Mac. Their edits in FotoEditor are lost.")
+        }
         .alert(
-            "Photo could not be opened",
-            isPresented: Binding(get: { model.alertMessage != nil }, set: { if !$0 { model.alertMessage = nil } })
+            model.alert?.title ?? "",
+            isPresented: Binding(get: { model.alert != nil }, set: { if !$0 { model.alert = nil } })
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(model.alertMessage ?? "")
+            Text(model.alert?.message ?? "")
         }
+    }
+
+    /// Opens the photo; the thumbnail zooms into the editor unless Reduce Motion is on.
+    private func open(_ asset: PhotoAsset, from origin: PhotoOpenOrigin) {
+        // The fading library still takes clicks; a double click must not open the photo twice.
+        guard model.session == nil else { return }
+        if !reduceMotion, origin.image != nil, origin.frame != .zero {
+            zoomOrigin = origin
+        }
+        model.open(asset)
+        if model.session == nil {
+            zoomOrigin = nil
+        }
+    }
+
+    private var removalTitle: String {
+        let count = model.pendingRemoval?.count ?? 0
+        if count == 1, let id = model.pendingRemoval?.first,
+            let name = model.library.assets.first(where: { $0.id == id })?.fileName
+        {
+            return String(localized: "Remove “\(name)” from the library?")
+        }
+        return String(localized: "Remove \(count) photos from the library?")
     }
 }
