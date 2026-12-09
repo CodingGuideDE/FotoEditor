@@ -14,6 +14,9 @@ import os
 public final class EditorSession {
     public let url: URL
     public var fileName: String { url.lastPathComponent }
+    /// A slider or color wheel has keyboard focus and uses ← / →; switching photos with the
+    /// same keys is off meanwhile (DESIGN_GUIDELINES.md §6). Set by EditorView.
+    public internal(set) var isArrowKeyControlFocused = false
 
     /// Settable within EditorUI so feature intents can live in their own files (EditorSession+Masks).
     public internal(set) var recipe = EditRecipe() {
@@ -64,6 +67,12 @@ public final class EditorSession {
     /// Canvas size in points and the screen's scale, reported by the editor view; zoom
     /// commands and the zoom percentage need them.
     var canvasSize: CGSize = .zero
+    /// The canvas in window coordinates (SwiftUI's global space), for the open and close zoom
+    /// between library and editor (EditorSession+Transition).
+    public internal(set) var canvasFrame: CGRect = .zero
+    /// `true` once the canvas has finished drawing the photo for the first time. The open zoom
+    /// keeps the thumbnail on top until then, so the photo never pops in after a black canvas.
+    public internal(set) var hasPresentedPhoto = false
     var displayScale: CGFloat = 2
 
     public private(set) var isLoading = true

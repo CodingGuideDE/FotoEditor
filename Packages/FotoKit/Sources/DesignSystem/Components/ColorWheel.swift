@@ -42,6 +42,7 @@ public struct ColorWheel: View {
         .gesture(dragGesture)
         .onTapGesture(count: 2, perform: reset)
         .focusable()
+        .focusedValue(\.usesArrowKeys, true)
         .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow]) { press in
             let multiplier = press.modifiers.contains(.shift) ? 10.0 : 1.0
             switch press.key {

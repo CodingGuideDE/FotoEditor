@@ -88,6 +88,23 @@ public enum LibraryArrangement {
         }
     }
 
+    /// The photos in the order the library grid shows them: filtered by `collection`, sorted
+    /// and grouped like `sections(of:sortedBy:)`, as one flat list (filmstrip, next/previous photo).
+    public static func displayOrder(
+        of assets: [PhotoAsset], in collection: LibraryCollection, sortedBy order: LibrarySortOrder,
+        calendar: Calendar = .current
+    ) -> [PhotoAsset] {
+        sections(of: filter(assets, by: collection), sortedBy: order, calendar: calendar).flatMap(\.assets)
+    }
+
+    /// The photo `offset` places after the one with `id` in `ordered` (negative: before), or
+    /// `nil` at either end or when `id` isn't in the list.
+    public static func neighbor(of id: UUID, offset: Int, in ordered: [PhotoAsset]) -> PhotoAsset? {
+        guard let index = ordered.firstIndex(where: { $0.id == id }) else { return nil }
+        let target = index + offset
+        return ordered.indices.contains(target) ? ordered[target] : nil
+    }
+
     private static func section(_ day: Date, _ assets: [PhotoAsset]) -> LibrarySection {
         LibrarySection(id: "day-\(Int(day.timeIntervalSinceReferenceDate))", day: day, assets: assets)
     }

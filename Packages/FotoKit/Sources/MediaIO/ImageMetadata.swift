@@ -23,6 +23,13 @@ public struct ImageMetadata: Sendable, Hashable {
     public let lensModel: String?
     /// `DateTimeOriginal`, using `OffsetTimeOriginal` when present, otherwise the local time zone.
     public let captureDate: Date?
+    /// Aperture, e.g. 2.8.
+    public let fNumber: Double?
+    /// Shutter speed in seconds, e.g. 0.004 for 1/250 s.
+    public let exposureTime: Double?
+    public let iso: Int?
+    /// Focal length in millimetres, as recorded (not 35 mm equivalent).
+    public let focalLength: Double?
 
     /// Camera as shown to users, e.g. "Canon EOS R5". Avoids "Canon Canon EOS R5".
     public var cameraName: String? {
@@ -56,5 +63,9 @@ public struct ImageMetadata: Sendable, Hashable {
         self.cameraModel = properties.cameraModel
         self.lensModel = properties.lensModel
         self.captureDate = properties.captureDate
+        self.fNumber = properties.fNumber
+        self.exposureTime = properties.exposureTime
+        self.iso = properties.iso
+        self.focalLength = properties.focalLength
     }
 }

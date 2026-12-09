@@ -98,6 +98,22 @@
       }
     },
     "FotoEditor": {},
+    "Hide Filmstrip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstreifen ausblenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Filmstrip"
+          }
+        }
+      }
+    },
     "Import Photos…": {
       "localizations": {
         "de": {
@@ -138,6 +154,22 @@
         }
       }
     },
+    "Next Photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächstes Foto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next Photo"
+          }
+        }
+      }
+    },
     "Not a supported image or not readable: %@": {
       "localizations": {
         "de": {
@@ -158,6 +190,22 @@
         }
       }
     },
+    "Photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo"
+          }
+        }
+      }
+    },
     "Photo could not be opened": {
       "localizations": {
         "de": {
@@ -174,6 +222,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fotos konnten nicht entfernt werden"
+          }
+        }
+      }
+    },
+    "Previous Photo": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorheriges Foto"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Previous Photo"
           }
         }
       }
@@ -224,6 +288,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Clipping anzeigen"
+          }
+        }
+      }
+    },
+    "Show Filmstrip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstreifen einblenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Filmstrip"
           }
         }
       }

@@ -19,6 +19,12 @@ struct ImageProperties {
     let cameraModel: String?
     let lensModel: String?
     let captureDate: Date?
+    let fNumber: Double?
+    /// Seconds, e.g. 0.004 for 1/250 s.
+    let exposureTime: Double?
+    let iso: Int?
+    /// Millimetres, as recorded (not 35 mm equivalent).
+    let focalLength: Double?
 
     init?(source: CGImageSource) {
         guard CGImageSourceGetCount(source) > 0 else { return nil }
@@ -44,6 +50,18 @@ struct ImageProperties {
         self.captureDate = Self.exifDate(
             exif[kCGImagePropertyExifDateTimeOriginal] as? String,
             offset: exif[kCGImagePropertyExifOffsetTimeOriginal] as? String)
+        self.fNumber = Self.positive(exif[kCGImagePropertyExifFNumber])
+        self.exposureTime = Self.positive(exif[kCGImagePropertyExifExposureTime])
+        self.iso = (exif[kCGImagePropertyExifISOSpeedRatings] as? [NSNumber])?.first.map(\.intValue).flatMap {
+            $0 > 0 ? $0 : nil
+        }
+        self.focalLength = Self.positive(exif[kCGImagePropertyExifFocalLength])
+    }
+
+    /// A positive number from the property dictionary, `nil` for missing or nonsense values.
+    private static func positive(_ value: Any?) -> Double? {
+        guard let number = (value as? NSNumber)?.doubleValue, number > 0, number.isFinite else { return nil }
+        return number
     }
 
     /// EXIF orientations 5…8 swap width and height.

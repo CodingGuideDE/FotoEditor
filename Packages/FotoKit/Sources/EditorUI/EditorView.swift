@@ -1,11 +1,21 @@
 import AppKit
 import DesignSystem
+import MediaIO
 import SwiftUI
 
-/// The editor screen: canvas on the left, inspector on the right (DESIGN_GUIDELINES.md §2.1).
-public struct EditorView: View {
+/// Settings of the editor layout that the app's menus share with the editor.
+public enum EditorLayout {
+    /// User defaults key: the filmstrip below the canvas is shown (F, View menu).
+    public static let showsFilmstripKey = "editor.showsFilmstrip"
+}
+
+/// The editor screen: canvas on the left, inspector on the right, the optional filmstrip below
+/// the canvas (DESIGN_GUIDELINES.md §2.1). The filmstrip comes from the app, which knows the
+/// library; the inspector keeps the full window height.
+public struct EditorView<Filmstrip: View>: View {
     @Bindable private var session: EditorSession
     private let onClose: () -> Void
+    private let filmstrip: Filmstrip
 
     @Environment(\.undoManager) private var undoManager
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -13,20 +23,38 @@ public struct EditorView: View {
     @State private var compareKeyMonitor: Any?
     /// Counts pointer movements over the canvas; the zoom capsule hides 2 s after the last one.
     @State private var canvasActivity = 0
+    /// Capture data below the file name ("Canon EOS R5 · 35 mm · ƒ/2.8 …"); empty if unknown.
+    @State private var photoInfo = ""
+    @AppStorage(EditorLayout.showsFilmstripKey) private var showsFilmstrip = true
+    @FocusedValue(\.usesArrowKeys) private var usesArrowKeys
 
-    public init(session: EditorSession, onClose: @escaping () -> Void) {
+    public init(session: EditorSession, onClose: @escaping () -> Void, @ViewBuilder filmstrip: () -> Filmstrip) {
         self.session = session
         self.onClose = onClose
+        self.filmstrip = filmstrip()
     }
 
     public var body: some View {
         HStack(spacing: 0) {
-            canvas
+            VStack(spacing: 0) {
+                canvas
+                if showsFilmstrip, Filmstrip.self != EmptyView.self {
+                    Divider()
+                    filmstrip
+                        .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(reduceMotion ? nil : DS.Motion.standard, value: showsFilmstrip)
             Divider()
             InspectorView(session: session)
         }
         .preferredColorScheme(.dark)
         .navigationTitle(session.fileName)
+        .navigationSubtitle(photoInfo)
+        .task(id: session.url) { photoInfo = await Self.photoInfo(of: session.url) }
+        .onChange(of: usesArrowKeys ?? false, initial: true) { _, focused in
+            session.isArrowKeyControlFocused = focused
+        }
         .toolbar { toolbarContent }
         .focusedSceneValue(session)
         // Keyed by the session, not its URL: opening the same photo again (e.g. a double click
@@ -43,6 +71,13 @@ public struct EditorView: View {
         }
     }
 
+    /// Reads the capture data off the main thread. The session holds the file's sandbox access.
+    private static func photoInfo(of url: URL) async -> String {
+        await Task.detached(priority: .utility) {
+            (try? ImageMetadata.read(from: url)).map { PhotoInfo.summary(of: $0) } ?? ""
+        }.value
+    }
+
     // MARK: Canvas
 
     private var canvas: some View {
@@ -54,7 +89,8 @@ public struct EditorView: View {
                 showsWholePhoto: session.isCropping,
                 animatesCropZoom: !reduceMotion,
                 viewport: session.canZoom ? session.viewport : .fit,
-                interaction: canvasInteraction)
+                interaction: canvasInteraction,
+                onFirstImagePresented: { [session] in session.photoWasPresented() })
             if session.isCropping, !session.isShowingOriginal, let source = session.source {
                 CropOverlay(session: session, displayedImageSize: source.image.extent.size)
                     .transition(cropOverlayTransition)
@@ -79,6 +115,18 @@ public struct EditorView: View {
                     message: error
                 )
             }
+        }
+        // Press and hold on the canvas shows the original. Attached to the canvas only, before
+        // the overlays: clicking the zoom buttons or the mask badge must not show the original.
+        // Not while cropping: there a press starts dragging the crop box.
+        // Not while a pipette is active: there a click picks a color. A release may still
+        // arrive after the pick ended pick mode; it only ever turns the original off.
+        // Not while editing a mask: there a press paints or drags a handle.
+        .onLongPressGesture(minimumDuration: 0.15, perform: {}) { isPressing in
+            guard !session.isCropping else { return }
+            guard !(isPressing && session.isPickingFromCanvas) else { return }
+            guard !(isPressing && session.selectedTool == .masks && session.selectedMask != nil) else { return }
+            session.isShowingOriginal = isPressing
         }
         .overlay(alignment: .top) {
             if session.isPickingWhiteBalance {
@@ -110,19 +158,13 @@ public struct EditorView: View {
         .onGeometryChange(for: CGSize.self, of: \.size) { size in
             session.updateCanvasMetrics(size: size, displayScale: displayScale)
         }
+        .onGeometryChange(for: CGRect.self) {
+            $0.frame(in: .global)
+        } action: { frame in
+            session.updateCanvasFrame(frame)
+        }
         .onChange(of: displayScale) { _, scale in
             session.updateCanvasMetrics(size: session.canvasSize, displayScale: scale)
-        }
-        // Press and hold on the canvas shows the original.
-        // Not while cropping: there a press starts dragging the crop box.
-        // Not while a pipette is active: there a click picks a color. A release may still
-        // arrive after the pick ended pick mode; it only ever turns the original off.
-        // Not while editing a mask: there a press paints or drags a handle.
-        .onLongPressGesture(minimumDuration: 0.15, perform: {}) { isPressing in
-            guard !session.isCropping else { return }
-            guard !(isPressing && session.isPickingFromCanvas) else { return }
-            guard !(isPressing && session.selectedTool == .masks && session.selectedMask != nil) else { return }
-            session.isShowingOriginal = isPressing
         }
     }
 
@@ -152,6 +194,8 @@ public struct EditorView: View {
             .padding(.vertical, DS.Spacing.xs)
             .glassEffect(.regular, in: Capsule())
             .padding(.top, DS.Spacing.m)
+            // Only a label: presses and pipette clicks go through to the photo.
+            .allowsHitTesting(false)
             .transition(.opacity)
     }
 
@@ -199,9 +243,10 @@ public struct EditorView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .navigation) {
             Button(action: onClose) {
-                Label(String(localized: "Close Photo", bundle: .module), systemImage: "chevron.left")
+                Label(String(localized: "Library", bundle: .module), systemImage: "chevron.left")
+                    .labelStyle(.titleAndIcon)
             }
-            .help(String(localized: "Close Photo", bundle: .module))
+            .help(String(localized: "Back to Library (Esc)", bundle: .module))
         }
         ToolbarItemGroup(placement: .primaryAction) {
             Button {
@@ -225,11 +270,23 @@ public struct EditorView: View {
             }
             .help(String(localized: "Show Original (hold \\)", bundle: .module))
 
+            if Filmstrip.self != EmptyView.self {
+                Toggle(isOn: $showsFilmstrip) {
+                    Label(String(localized: "Filmstrip", bundle: .module), systemImage: "film")
+                }
+                .help(String(localized: "Show or Hide Filmstrip (F)", bundle: .module))
+            }
+        }
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+        // The one primary action of the screen (DESIGN_GUIDELINES.md §2.1).
+        ToolbarItem(placement: .primaryAction) {
             Button {
                 session.isExportPresented = true
             } label: {
                 Label(String(localized: "Export", bundle: .module), systemImage: "square.and.arrow.up")
+                    .labelStyle(.titleOnly)
             }
+            .buttonStyle(.glassProminent)
             .disabled(session.source == nil)
             .help(String(localized: "Export (⇧⌘E)", bundle: .module))
         }
@@ -237,7 +294,7 @@ public struct EditorView: View {
 
     // MARK: Keyboard
 
-    private static let escapeKeyCode: UInt16 = 53
+    private static var escapeKeyCode: UInt16 { 53 }
 
     /// Holding `\` shows the original; releasing returns to the edit.
     /// A local event monitor is used because SwiftUI menus don't deliver key-up events.
@@ -267,5 +324,12 @@ public struct EditorView: View {
             NSEvent.removeMonitor(compareKeyMonitor)
         }
         compareKeyMonitor = nil
+    }
+}
+
+extension EditorView where Filmstrip == EmptyView {
+    /// An editor without filmstrip.
+    public init(session: EditorSession, onClose: @escaping () -> Void) {
+        self.init(session: session, onClose: onClose) { EmptyView() }
     }
 }

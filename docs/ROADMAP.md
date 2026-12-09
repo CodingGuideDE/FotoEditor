@@ -47,7 +47,7 @@ Ebenfalls vorgezogen (2026-11-15): Startbildschirm = Bibliothek. `PhotoLibrary` 
 - [ ] Thumbnail-Grid mit Cache, Sortierung, Größenregler
 - [ ] Sidebar: Mediathek, Zuletzt importiert, Favoriten, Bearbeitet
 - [x] Rezept-Persistenz (debounced) pro Foto
-- [ ] Navigation Bibliothek ⇄ Editor, Filmstreifen, Nächstes/Vorheriges Foto
+- [x] Navigation Bibliothek ⇄ Editor, Filmstreifen, Nächstes/Vorheriges Foto
 - [ ] Bewertung und Favoriten
 
 ## M3 — Zuschneiden & Geometrie

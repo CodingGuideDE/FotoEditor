@@ -16,7 +16,8 @@ Ziel: Die App soll sich anfühlen wie eine Apple-App aus der Fotos-Familie, mit 
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
-│ ● ● ●   ‹ Bibliothek        IMG_2041.CR3            ↶ ↷   ◐   ⓘ   ⇪ Export │ ← Toolbar (Glass)
+│ ● ● ●  ‹ Bibliothek  IMG_2041.CR3                   ↶ ↷  ◐  ▤  ( Exportieren ) │ ← Toolbar (Glass)
+│                      Canon EOS R5 · 35 mm · ƒ/2.8 · 1/250 s · ISO 200             │   Untertitel
 ├──────────────────────────────────────────────────────┬─────────────────────┤
 │                                                      │ ◎  ⌗  ☀  💧 … ◌    │ ← ToolTabBar
 │                                                      ├─────────────────────┤
@@ -30,16 +31,17 @@ Ziel: Die App soll sich anfühlen wie eine Apple-App aus der Fotos-Familie, mit 
 │                 [ 100 % ▾ ]  [ ▢ | ▢ ]               │                     │
 │                     ↑ schwebende Canvas-Controls      ├─────────────────────┤
 │                                                      │ ▁▃▅▇▅▃▁  Histogramm │
-├──────────────────────────────────────────────────────┴─────────────────────┤
-│ ▢ ▢ ▣ ▢ ▢ ▢ ▢ ▢                         Filmstreifen (einblendbar, P1)     │
-└────────────────────────────────────────────────────────────────────────────┘
+├──────────────────────────────────────────────────────┤                     │
+│ ‹  ▢ ▢ ▣ ▢ ▢ ▢ ▢      3 von 18  ›    Filmstreifen    │                     │
+└──────────────────────────────────────────────────────┴─────────────────────┘
 ```
 
 - **Inspector** rechts mit fester Breite von 340 pt (`Size.inspectorWidth`), einklappbar (`⌥⌘I`). Bei eingeklapptem Inspector bekommt das Canvas die volle Breite.
 - **ToolTabBar** oben im Inspector: eine Reihe von Icon-Buttons (SF Symbols, 28 × 28 pt Trefferfläche). Bei zu vielen Tabs für die Breite kommt eine zweite Zeile, kein Scrollen. Tooltip zeigt Name und Shortcut („Licht – 3“).
 - **Histogramm** unten im Inspector, einklappbar. Es bleibt sichtbar, während das Panel darüber scrollt.
 - **Canvas-Controls** (Zoom, Vorher/Nachher-Split, Masken-Overlay) schweben unten mittig über dem Canvas als **Liquid-Glass**-Kapsel (`.glassEffect()`). Sie blenden sich bei Mausinaktivität nach 2 s aus.
-- **Toolbar** des Fensters: System-Toolbar (`.toolbar`) mit Zurück zur Bibliothek, Dateiname als Titel, Undo/Redo, Vorher/Nachher, Info, Teilen/Export.
+- **Toolbar** des Fensters: System-Toolbar (`.toolbar`) mit „‹ Bibliothek“ (Text + Chevron, `Esc`), Dateiname als Titel und die Aufnahmedaten als Untertitel (`navigationSubtitle`, z. B. „Canon EOS R5 · 35 mm · ƒ/2.8 · 1/250 s · ISO 200“; fehlende Werte entfallen), rechts Undo/Redo, Vorher/Nachher, Filmstreifen-Schalter und abgesetzt **„Exportieren“ als einziger prominenter Button** (`.glassProminent`).
+- **Filmstreifen** unter dem Canvas, nicht unter dem Inspector: Der Inspector behält die volle Fensterhöhe, die Werkzeuge bleiben rechts. Er zeigt die Fotos in der Reihenfolge der Bibliothek (gewählte Sammlung und Sortierung; liegt das offene Foto nicht in der Sammlung, alle Fotos). Das offene Foto trägt einen Akzentrahmen, die anderen sind abgedunkelt und hellen sich beim Hover auf. Pfeil-Buttons und „3 von 18“ an den Rändern; er scrollt animiert zum offenen Foto. Ein-/ausblenden mit `F` (Toolbar-Schalter, Menü Darstellung), die Einstellung bleibt erhalten. Beim Wechsel bleibt das gewählte Werkzeug aktiv (außer Zuschneiden).
 
 ### 2.2 Bibliothek
 
@@ -107,7 +109,7 @@ Es gilt ein 4-pt-Raster.
 - Standard: `.easeOut(duration: 0.2)`. Panel-Wechsel als Crossfade, kein Slide.
 - Kein Bounce, kein Federn bei Werkzeugen. Federn nur bei direkter Manipulation (Loslassen von Crop-Handles).
 - Bei **Reduce Motion** werden alle Übergänge zu sofortigen Wechseln oder reinen Fades.
-- Bibliothek (Tokens in `DesignSystem/LibraryTokens.swift`): Thumbnails erscheinen mit `.blurReplace` (0,3 s). Hover, Auswahl und Dateiname mit `Motion.standard`. Sortieren, Filtern, Entfernen und Größenänderung ordnen das Grid mit `Motion.gridReflow` (easeInOut 0,25 s) neu, entfernte Kacheln schrumpfen auf 0,8 und blenden aus. Die Auswahl-Leiste fährt mit `Motion.selectionBar` (0,28 s) von unten ein. Beim Öffnen wächst das Thumbnail mit `Motion.openZoom` (0,34 s, Kurve 0.2/0.8/0.2/1) zur Editor-Fläche und blendet dann aus; Bibliothek und Editor überblenden darunter.
+- Bibliothek (Tokens in `DesignSystem/LibraryTokens.swift`): Thumbnails erscheinen mit `.blurReplace` (0,3 s). Hover, Auswahl und Dateiname mit `Motion.standard`. Sortieren, Filtern, Entfernen und Größenänderung ordnen das Grid mit `Motion.gridReflow` (easeInOut 0,25 s) neu, entfernte Kacheln schrumpfen auf 0,8 und blenden aus. Die Auswahl-Leiste fährt mit `Motion.selectionBar` (0,28 s) von unten ein. Beim Öffnen wächst das Thumbnail mit `Motion.openZoom` (0,34 s, Kurve 0.2/0.8/0.2/1) genau an die Stelle, an der der Canvas das Foto zeigt (Einpassen, ohne Rand; die Session meldet `canvasFrame`). Es bleibt dort, bis der Canvas das Foto fertig gezeichnet hat (`hasPresentedPhoto`, höchstens `openZoomMaximumHold` = 4 s), und blendet dann mit `openZoomFadeOut` (0,2 s) aus. So erscheint nie eine schwarze Fläche oder ein Nachploppen. Beim Schließen (Zurück-Button, `Esc`) schrumpft das bearbeitete Foto mit `Motion.closeZoom` (0,32 s) von der Canvas-Stelle in seine Kachel; die Kachel ist währenddessen ausgeblendet. Das Bild dafür rendert die Session (`snapshot`, 1600 px); dauert das länger als 250 ms, wird nur überblendet, ebenso beim Zuschneiden, bei Zoom über „Einpassen“ und bei Reduce Motion. Bibliothek und Editor überblenden darunter.
 
 ## 4. Komponenten
 
@@ -166,8 +168,8 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 - **Panels werden aus `ParameterDescriptor` generiert.** Es gibt keine handverdrahteten Slider-Listen. Ausnahmen sind nur Spezialkomponenten (Kurven, Farbräder, Masken, Crop).
 - **Presets-Panel:** Sammlungen als horizontale Chips oben, darunter ein Grid mit 2 Spalten. Ist ein Preset ausgewählt, erscheint unten fixiert ein Intensitäts-Slider.
 - **Crop-Panel:** Seitenverhältnis-Chips (Original, Frei, 1:1, 4:5, 3:2, 16:9, …, Hoch/Quer-Umschalter), Begradigen-Slider, Buttons für Drehen und Spiegeln. Auf dem Canvas liegen Drittel-Raster und Handles. Während des Croppens wird der Rest des Fensters abgedunkelt. `↩` übernimmt, `Esc` bricht ab.
-- **Masken-Panel:** oben die Maskenliste, darunter die Werkzeuge der aktiven Maskenkomponente (Pinselgröße usw.), darunter die lokalen Slider. Die aktive Maske ist auf dem Canvas mit Handles sichtbar. Umbenennen per Doppelklick auf eine Zeile oder Kontextmenü „Maske umbenennen …“: Inline-Textfeld, Return oder Wegklicken übernimmt, Esc verwirft, ein leerer Name behält den alten. Eine neue Objekt-Maske öffnet ihr Namensfeld sofort mit markiertem Namen: einfach tippen und Return drücken. Der erste Klick wählt die Maske sofort aus. Die lokalen Slider sind gruppiert wie die globalen Seiten: „Licht“, „Farbe“ (mit Weißabgleich-Zeile: „Auto“ und Pipette, wirken nur auf die Maske; ohne Lichtquellen-Presets und Kelvin, weil die Masken-Temperatur das schon abgeglichene Foto verschiebt) und „Tönungsfarbe“. Ein Hinweis unter der Überschrift „Anpassungen“ sagt, dass auch die anderen Werkzeuge die ausgewählte Maske bearbeiten.
-- **Maske in anderen Tabs:** Solange eine Maske ausgewählt ist, wirken Licht bis Effekte nur auf sie. Unten rechts im Canvas steht dann eine Liquid-Glass-Kapsel mit Masken-Symbol in Akzentfarbe, „Bearbeite <Name>“ (Klick öffnet den Masken-Tab) und einem ✕ (Maske abwählen, auch `Esc`). Im Farb-Panel ersetzt die Masken-Weißabgleich-Zeile (Auto + Pipette) das Preset-Menü; Kelvin entfällt.
+- **Masken-Panel:** oben die Maskenliste, darunter die Werkzeuge der aktiven Maskenkomponente (Pinselgröße usw.), darunter die lokalen Slider. Die aktive Maske ist auf dem Canvas mit Handles sichtbar. Umbenennen per Doppelklick auf eine Zeile oder Kontextmenü „Maske umbenennen …“: Inline-Textfeld, Return oder Wegklicken übernimmt, Esc verwirft, ein leerer Name behält den alten. Eine neue Objekt-Maske öffnet ihr Namensfeld sofort mit markiertem Namen: einfach tippen und Return drücken. Der erste Klick wählt die Maske sofort aus, ein erneuter Klick auf die ausgewählte Maske wählt sie wieder ab. Die lokalen Slider sind gruppiert wie die globalen Seiten: „Licht“, „Farbe“ (mit Weißabgleich-Zeile: „Auto“ und Pipette, wirken nur auf die Maske; ohne Lichtquellen-Presets und Kelvin, weil die Masken-Temperatur das schon abgeglichene Foto verschiebt) und „Tönungsfarbe“. Ein Hinweis unter der Überschrift „Anpassungen“ sagt, dass auch die anderen Werkzeuge die ausgewählte Maske bearbeiten.
+- **Maske in anderen Tabs:** Solange eine Maske ausgewählt ist, wirken Licht bis Effekte nur auf sie. Unten rechts im Canvas steht dann eine Liquid-Glass-Kapsel mit Masken-Symbol in Akzentfarbe, „Bearbeite <Name>“ (Klick öffnet den Masken-Tab) und einem ✕ (Maske abwählen, auch `Esc`). Zusätzlich steht im Inspector direkt unter der Werkzeugleiste ein Hinweisstreifen (`MaskTargetBanner`, auch im Masken-Tab): Masken-Symbol, „Nur diese Maske“ und der Name, Hintergrund und Rand in Akzentfarbe (`maskTargetBackground`/`maskTargetBorder`) und ein Knopf „Ganzes Bild“, der die Maske abwählt. Ohne ausgewählte Maske verschwindet er, und alle Werkzeuge wirken wieder auf das ganze Foto. Im Farb-Panel ersetzt die Masken-Weißabgleich-Zeile (Auto + Pipette) das Preset-Menü; Kelvin entfällt.
 
 ## 6. Tastaturkürzel (verbindlich)
 
@@ -175,6 +177,7 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 |---|---|
 | Werkzeug 1–9 / Masken | `1`–`9` / `M` |
 | Vorher/Nachher (halten) | `\` |
+| Filmstreifen ein/aus | `F` |
 | Split-Vergleich ein/aus | `⇧\` |
 | Einpassen / 100 % | `⌘0` / `⌘1` |
 | Zoom rein/raus | `⌘+` / `⌘−` |
@@ -189,12 +192,12 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 | Fotos importieren | `⇧⌘I` |
 | Zurück zur Bibliothek (wählt zuerst eine bearbeitete Maske ab, beim Zuschneiden bricht es ab) | `Esc` |
 | Aus Bibliothek entfernen (Auswahl) | `⌘⌫` |
-| Nächstes/vorheriges Foto | `→` / `←` (wenn kein Slider fokussiert ist) |
+| Nächstes/vorheriges Foto (Menü Foto) | `→` / `←` (wenn kein Slider oder Farbrad fokussiert ist, `FocusedValues.usesArrowKeys`) |
 | Pinselgröße | `[` / `]` |
 
 Alle Kürzel erscheinen in den Menüs der Menüleiste. Es gibt keine versteckten Kürzel.
 
-Kürzel **ohne** Modifier (Werkzeuge `1`–`9`, `M`, `O`, `[`, `]`, `\`, Return, Esc) sind aus, solange Text eingegeben wird (`EditorSession.isEditingText`), sonst würde Tippen das Werkzeug wechseln oder das Foto schließen. Wer ein neues Textfeld im Editor baut, muss diesen Zustand setzen.
+Kürzel **ohne** Modifier (Werkzeuge `1`–`9`, `M`, `O`, `F`, `[`, `]`, `\`, `←`/`→`, Return, Esc) sind aus, solange Text eingegeben wird (`EditorSession.isEditingText`), sonst würde Tippen das Werkzeug wechseln oder das Foto schließen. Wer ein neues Textfeld im Editor baut, muss diesen Zustand setzen.
 
 ## 7. Texte und Ton
 

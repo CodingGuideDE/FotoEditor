@@ -357,6 +357,22 @@
         }
       }
     },
+    "Back to Library (Esc)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zur Bibliothek (Esc)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Library (Esc)"
+          }
+        }
+      }
+    },
     "Background": {
       "localizations": {
         "de": {
@@ -535,16 +551,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deckkraft ändern"
-          }
-        }
-      }
-    },
-    "Changes apply only to this mask.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Änderungen gelten nur für diese Maske."
           }
         }
       }
@@ -1270,6 +1276,22 @@
         }
       }
     },
+    "Filmstrip": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstreifen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstrip"
+          }
+        }
+      }
+    },
     "Fit in Window": {
       "localizations": {
         "de": {
@@ -1621,6 +1643,22 @@
         }
       }
     },
+    "Library": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bibliothek"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Library"
+          }
+        }
+      }
+    },
     "Light": {
       "localizations": {
         "de": {
@@ -1835,6 +1873,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Object masks need macOS 27 or later."
+          }
+        }
+      }
+    },
+    "Only This Mask": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur diese Maske"
           }
         }
       }
@@ -2521,6 +2569,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Im Finder zeigen"
+          }
+        }
+      }
+    },
+    "Show or Hide Filmstrip (F)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filmstreifen ein-/ausblenden (F)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show or Hide Filmstrip (F)"
           }
         }
       }

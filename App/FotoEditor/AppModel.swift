@@ -46,6 +46,28 @@ final class AppModel {
         return stored > 0 ? LibraryThumbnailSize.clamped(stored) : LibraryThumbnailSize.standard
     }
 
+    /// The photo `offset` places after the open one in the library's order (filmstrip, ← / →).
+    func adjacentPhoto(_ offset: Int) -> PhotoAsset? {
+        guard session != nil, let id = openAsset?.id else { return nil }
+        let photos = LibraryDisplayOrder.photos(in: library, containing: id)
+        return LibraryArrangement.neighbor(of: id, offset: offset, in: photos)
+    }
+
+    /// Opens the next (`1`) or previous (`-1`) photo without leaving the editor.
+    func openAdjacentPhoto(_ offset: Int) {
+        if let asset = adjacentPhoto(offset) { switchPhoto(to: asset) }
+    }
+
+    /// Opens another photo from the filmstrip; the editor keeps the selected tool. Cropping
+    /// isn't carried over: it belongs to the photo it started on.
+    func switchPhoto(to asset: PhotoAsset) {
+        let tool = session?.selectedTool
+        open(asset)
+        if let tool, tool != .crop, let session, openAsset?.id == asset.id {
+            session.selectedTool = tool
+        }
+    }
+
     func growLibraryThumbnails() {
         libraryThumbnailSize = LibraryThumbnailSize.larger(than: libraryThumbnailSize)
     }
@@ -185,7 +207,50 @@ final class AppModel {
         Task { await thumbnails.evict(ids: ids) }
     }
 
-    /// Back to the library. The edit is saved first.
+    /// The photo currently zooming from the editor back into its thumbnail (RootView).
+    var closeZoom: PhotoCloseZoom?
+    @ObservationIgnored private var isPreparingClose = false
+
+    /// Back to the library, with the photo zooming into its thumbnail (DESIGN_GUIDELINES.md §3.4).
+    /// Waits briefly for a picture of the edit; without one (or with Reduce Motion, while
+    /// cropping or zoomed in) it only crossfades.
+    func requestClose() {
+        guard let session, !isPreparingClose else { return }
+        guard !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion,
+            let frame = session.photoFrame, let assetID = openAsset?.id
+        else {
+            closePhoto()
+            return
+        }
+        isPreparingClose = true
+        Task {
+            let image = await Self.snapshot(of: session)
+            isPreparingClose = false
+            // Something else closed or replaced the photo meanwhile.
+            guard self.session === session else { return }
+            if let image {
+                closeZoom = PhotoCloseZoom(assetID: assetID, image: image, frame: frame)
+            }
+            closePhoto()
+        }
+    }
+
+    /// The edit as the canvas shows it, or `nil` if rendering it takes longer than
+    /// `PhotoCloseZoom.snapshotTimeout` (the render keeps running; its result is dropped).
+    private static func snapshot(of session: EditorSession) async -> CGImage? {
+        await withCheckedContinuation { continuation in
+            let gate = ResumeOnce(continuation)
+            Task { @MainActor in
+                gate.resume(await session.snapshot(maxPixelSize: PhotoCloseZoom.snapshotPixelSize))
+            }
+            Task { @MainActor in
+                try? await Task.sleep(for: PhotoCloseZoom.snapshotTimeout)
+                gate.resume(nil)
+            }
+        }
+    }
+
+    /// Back to the library at once. The edit is saved first.
     func closePhoto() {
         saveOpenPhoto()
         session = nil
@@ -235,5 +300,20 @@ final class AppModel {
     private func showImportError(_ error: any Error) {
         guard !(error is CancellationError) else { return }
         alert = AlertContent(title: String(localized: "Import failed"), message: error.localizedDescription)
+    }
+}
+
+/// Resumes a continuation with the first value it gets; later ones are ignored.
+@MainActor
+private final class ResumeOnce {
+    private var continuation: CheckedContinuation<CGImage?, Never>?
+
+    init(_ continuation: CheckedContinuation<CGImage?, Never>) {
+        self.continuation = continuation
+    }
+
+    func resume(_ value: CGImage?) {
+        continuation?.resume(returning: value)
+        continuation = nil
     }
 }

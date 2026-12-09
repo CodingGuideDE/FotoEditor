@@ -66,6 +66,7 @@ public struct AdjustmentSlider: View {
         .gesture(dragGesture)
         .onTapGesture(count: 2, perform: reset)
         .focusable()
+        .focusedValue(\.usesArrowKeys, true)
         .onKeyPress(keys: [.leftArrow, .rightArrow]) { press in
             let multiplier = press.modifiers.contains(.shift) ? 10.0 : 1.0
             let direction = press.key == .rightArrow ? 1.0 : -1.0

@@ -16,13 +16,14 @@ struct MaskTargetBanner: View {
                 .foregroundStyle(Color.modifiedIndicator)
                 .frame(width: DS.Size.maskHandleHitArea)
             VStack(alignment: .leading, spacing: DS.Spacing.xxs) {
-                Text(String(localized: "Editing \(mask.name)", bundle: .module))
-                    .font(.controlLabel.weight(.semibold))
-                    .lineLimit(1)
-                Text(String(localized: "Changes apply only to this mask.", bundle: .module))
+                Text(String(localized: "Only This Mask", bundle: .module))
                     .font(.captionText)
                     .foregroundStyle(Color.textSecondary)
                     .lineLimit(1)
+                Text(mask.name)
+                    .font(.controlLabel.weight(.semibold))
+                    .lineLimit(1)
+                    .truncationMode(.middle)
             }
             Spacer(minLength: DS.Spacing.s)
             Button(String(localized: "Whole Photo", bundle: .module)) {

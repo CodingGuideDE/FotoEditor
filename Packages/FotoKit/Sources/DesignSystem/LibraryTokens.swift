@@ -45,8 +45,14 @@ extension DS.Motion {
     public static let selectionBar = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.28)
     /// A thumbnail grows into the editor canvas when a photo is opened.
     public static let openZoom = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.34)
-    /// The zoomed thumbnail fades out once the editor sits behind it.
-    public static let openZoomFadeOut = Animation.easeOut(duration: 0.15)
+    /// The zoomed thumbnail fades out once the editor has drawn the photo behind it.
+    public static let openZoomFadeOut = Animation.easeOut(duration: 0.2)
+    /// The thumbnail stays on the canvas at most this long while the photo is still loading.
+    public static let openZoomMaximumHold = Duration.seconds(4)
+    /// Closing: the edited photo shrinks from the canvas back into its thumbnail.
+    public static let closeZoom = Animation.timingCurve(0.2, 0.8, 0.2, 1, duration: 0.32)
+    /// Closing waits at most this long for the picture of the edit; otherwise it only crossfades.
+    public static let closeZoomSnapshotTimeout = Duration.milliseconds(250)
 }
 
 extension Font {

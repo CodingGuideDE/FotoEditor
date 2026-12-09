@@ -54,6 +54,23 @@ import Testing
         #expect(before.map(\.id) == after.map(\.id))
     }
 
+    @Test func displayOrderAndNeighbors() {
+        let old = asset("old.jpg", captured: date(1), imported: date(2), edited: true)
+        let mid = asset("mid.jpg", captured: date(4), imported: date(5))
+        let new = asset("new.jpg", captured: date(7), imported: date(8), edited: true)
+        let ordered = LibraryArrangement.displayOrder(
+            of: [old, new, mid], in: .all, sortedBy: .date, calendar: calendar)
+        #expect(ordered.map(\.fileName) == ["new.jpg", "mid.jpg", "old.jpg"])
+        #expect(LibraryArrangement.neighbor(of: mid.id, offset: 1, in: ordered)?.fileName == "old.jpg")
+        #expect(LibraryArrangement.neighbor(of: mid.id, offset: -1, in: ordered)?.fileName == "new.jpg")
+        #expect(LibraryArrangement.neighbor(of: new.id, offset: -1, in: ordered) == nil)
+        #expect(LibraryArrangement.neighbor(of: old.id, offset: 1, in: ordered) == nil)
+        let edited = LibraryArrangement.displayOrder(
+            of: [old, new, mid], in: .edited, sortedBy: .name, calendar: calendar)
+        #expect(edited.map(\.fileName) == ["new.jpg", "old.jpg"])
+        #expect(LibraryArrangement.neighbor(of: mid.id, offset: 1, in: edited) == nil)
+    }
+
     @Test func collections() {
         let old = asset("old.jpg", captured: nil, imported: date(1), edited: true)
         let new1 = asset("new1.jpg", captured: nil, imported: date(8))

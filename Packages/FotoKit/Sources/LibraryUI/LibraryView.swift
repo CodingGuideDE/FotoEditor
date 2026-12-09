@@ -13,6 +13,9 @@ public struct LibraryView: View {
     @Binding private var selection: Set<UUID>
     @Binding private var thumbnailSize: CGFloat
     private let scrollTarget: UUID?
+    /// Photo whose thumbnail a closing photo zooms into: hidden meanwhile, its frame reported.
+    private let zoomTarget: UUID?
+    private let onZoomTargetFrame: (CGRect) -> Void
     private let onImport: () -> Void
     private let onOpen: (PhotoAsset, PhotoOpenOrigin) -> Void
     private let onRemove: (Set<UUID>) -> Void
@@ -25,11 +28,14 @@ public struct LibraryView: View {
     /// - Parameters:
     ///   - thumbnailSize: Minimum edge length of a grid cell, in `DS.Size.libraryThumbnailRange`.
     ///   - scrollTarget: Photo to scroll to when the library appears (the one just closed).
+    ///   - zoomTarget: Photo whose thumbnail is hidden while the closing photo zooms into it;
+    ///     `onZoomTargetFrame` receives its frame in global coordinates.
     ///   - onRemove: Asks to remove the photos with these IDs from the library (the caller
     ///     confirms first). The original files are never touched.
     public init(
         library: PhotoLibrary, thumbnails: ThumbnailCache, isDropTargeted: Bool = false,
         selection: Binding<Set<UUID>>, thumbnailSize: Binding<CGFloat>, scrollTarget: UUID? = nil,
+        zoomTarget: UUID? = nil, onZoomTargetFrame: @escaping (CGRect) -> Void = { _ in },
         onImport: @escaping () -> Void, onOpen: @escaping (PhotoAsset, PhotoOpenOrigin) -> Void,
         onRemove: @escaping (Set<UUID>) -> Void
     ) {
@@ -39,6 +45,8 @@ public struct LibraryView: View {
         self._selection = selection
         self._thumbnailSize = thumbnailSize
         self.scrollTarget = scrollTarget
+        self.zoomTarget = zoomTarget
+        self.onZoomTargetFrame = onZoomTargetFrame
         self.onImport = onImport
         self.onOpen = onOpen
         self.onRemove = onRemove
@@ -137,7 +145,8 @@ public struct LibraryView: View {
         let ids = selection.contains(asset.id) ? selection : [asset.id]
         return PhotoTile(
             asset: asset, thumbnails: thumbnails, isSelected: selection.contains(asset.id), isSquare: isSquare,
-            decodeSize: decodeSize, removalCount: ids.count,
+            decodeSize: decodeSize, removalCount: ids.count, isZoomTarget: zoomTarget == asset.id,
+            onZoomTargetFrame: onZoomTargetFrame,
             onOpen: { onOpen(asset, $0) },
             onToggleSelection: { toggle(asset.id) },
             onRemove: { onRemove(ids) })

@@ -50,6 +50,17 @@ struct MaskTargetSessionTests {
         #expect(try #require(session.mask(id)).adjustments.isNeutral)
     }
 
+    /// The inspector banner's "Whole Photo" and a second click on the selected mask in the list
+    /// deselect in the mask tool too.
+    @Test func deselectingInTheMaskTool() throws {
+        let (session, _) = try makeSession()
+        #expect(session.targetMask != nil)
+        #expect(session.deselectMask())
+        #expect(session.targetMask == nil)
+        #expect(session.maskEditing.selectedMaskID == nil)
+        #expect(!session.maskEditing.isOverlayVisible)
+    }
+
     @Test func presetsAndCropAlwaysEditThePhoto() throws {
         let (session, _) = try makeSession()
         session.selectedTool = .presets

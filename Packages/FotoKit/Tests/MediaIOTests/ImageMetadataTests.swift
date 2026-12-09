@@ -24,6 +24,10 @@ struct ImageMetadataTests {
                 kCGImagePropertyExifLensModel: "RF24-70mm F2.8 L IS USM",
                 kCGImagePropertyExifDateTimeOriginal: "2026:07:14 18:30:05",
                 kCGImagePropertyExifOffsetTimeOriginal: "+02:00",
+                kCGImagePropertyExifFNumber: 2.8,
+                kCGImagePropertyExifExposureTime: 0.004,
+                kCGImagePropertyExifISOSpeedRatings: [200],
+                kCGImagePropertyExifFocalLength: 35,
             ],
         ]
         let url = try factory.write([factory.makeCGImage(width: 40, height: 20)], type: .jpeg, properties: properties)
@@ -36,6 +40,10 @@ struct ImageMetadataTests {
         #expect(metadata.bitsPerComponent == 8)
         #expect(metadata.cameraName == "Canon EOS R5")
         #expect(metadata.lensModel == "RF24-70mm F2.8 L IS USM")
+        #expect(metadata.fNumber == 2.8)
+        #expect(metadata.exposureTime == 0.004)
+        #expect(metadata.iso == 200)
+        #expect(metadata.focalLength == 35)
 
         // 18:30:05 at +02:00 = 16:30:05 UTC
         let expected = try #require(
@@ -58,6 +66,7 @@ struct ImageMetadataTests {
         let metadata = try ImageMetadata.read(from: url)
         #expect(metadata.cameraName == nil)
         #expect(metadata.captureDate == nil)
+        #expect(metadata.fNumber == nil && metadata.exposureTime == nil && metadata.iso == nil)
         #expect(metadata.colorProfileName != nil)  // sRGB is embedded by the factory
     }
 

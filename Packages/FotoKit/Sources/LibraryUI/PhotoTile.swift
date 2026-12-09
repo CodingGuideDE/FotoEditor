@@ -23,6 +23,9 @@ struct PhotoTile: View {
     let decodeSize: CGFloat
     /// Number of photos the "Remove" menu item applies to (the selection, if this tile is in it).
     let removalCount: Int
+    /// A closing photo zooms into this tile: its picture is hidden and its frame reported.
+    var isZoomTarget = false
+    var onZoomTargetFrame: (CGRect) -> Void = { _ in }
     let onOpen: (PhotoOpenOrigin) -> Void
     let onToggleSelection: () -> Void
     let onRemove: () -> Void
@@ -95,8 +98,13 @@ struct PhotoTile: View {
                 $0.frame(in: .global)
             } action: {
                 frameBox.rect = $0
+                if isZoomTarget { onZoomTargetFrame($0) }
             }
             .scaleEffect(scale)
+            .opacity(isZoomTarget ? 0 : 1)
+            .onChange(of: isZoomTarget, initial: true) {
+                if isZoomTarget, frameBox.rect != .zero { onZoomTargetFrame(frameBox.rect) }
+            }
     }
 
     private var scale: CGFloat {

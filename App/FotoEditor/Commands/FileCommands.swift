@@ -16,7 +16,7 @@ struct FileCommands: Commands {
                 // While cropping, Esc cancels the crop instead (DESIGN_GUIDELINES.md §5); while a
                 // mask is edited, it deselects the mask, so the tools edit the whole photo again.
                 if model.session?.cancelCrop() != true, model.session?.deselectMask() != true {
-                    model.closePhoto()
+                    model.requestClose()
                 }
             }
             .keyboardShortcut(.escape, modifiers: [])

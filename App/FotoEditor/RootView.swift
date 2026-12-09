@@ -10,19 +10,27 @@ struct RootView: View {
     @State private var isDropTargeted = false
     /// The thumbnail currently zooming into the editor, if any.
     @State private var zoomOrigin: PhotoOpenOrigin?
+    /// Where the thumbnail of a closing photo lies, once the library reported it.
+    @State private var closeTarget: CGRect?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
             if let session = model.session {
-                EditorView(session: session, onClose: model.closePhoto)
-                    .id(ObjectIdentifier(session))
-                    .transition(.opacity)
+                EditorView(session: session, onClose: model.requestClose) {
+                    Filmstrip(
+                        library: model.library, thumbnails: model.thumbnails, currentID: model.lastOpenedAssetID,
+                        onSelect: model.switchPhoto)
+                }
+                .id(ObjectIdentifier(session))
+                .transition(.opacity)
             } else {
                 LibraryView(
                     library: model.library, thumbnails: model.thumbnails, isDropTargeted: isDropTargeted,
                     selection: $model.librarySelection, thumbnailSize: $model.libraryThumbnailSize,
                     scrollTarget: model.lastOpenedAssetID,
+                    zoomTarget: model.closeZoom?.assetID,
+                    onZoomTargetFrame: { closeTarget = $0 },
                     onImport: { model.isImporterPresented = true },
                     onOpen: open,
                     onRemove: model.requestRemoval
@@ -32,8 +40,18 @@ struct RootView: View {
         }
         .animation(OpenZoomOverlay.screenSwitch, value: model.session == nil)
         .overlay {
-            if let zoomOrigin {
-                OpenZoomOverlay(origin: zoomOrigin) { self.zoomOrigin = nil }
+            if let zoomOrigin, let session = model.session {
+                OpenZoomOverlay(
+                    origin: zoomOrigin, canvasFrame: session.canvasFrame,
+                    isReady: session.hasPresentedPhoto || session.loadError != nil
+                ) { self.zoomOrigin = nil }
+            }
+            if let closeZoom = model.closeZoom {
+                CloseZoomOverlay(zoom: closeZoom, target: closeTarget) {
+                    model.closeZoom = nil
+                    closeTarget = nil
+                }
+                .id(closeZoom.id)
             }
         }
         .fileImporter(

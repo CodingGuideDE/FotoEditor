@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
     "%lld photos" : {
       "localizations" : {
         "de" : {
@@ -147,6 +163,22 @@
         }
       }
     },
+    "Filmstrip" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filmstreifen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filmstrip"
+          }
+        }
+      }
+    },
     "Import Photos" : {
       "localizations" : {
         "de" : {
@@ -245,6 +277,22 @@
         }
       }
     },
+    "Next Photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächstes Foto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next Photo"
+          }
+        }
+      }
+    },
     "No Edited Photos" : {
       "localizations" : {
         "de" : {
@@ -325,6 +373,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Photos you edit appear here."
+          }
+        }
+      }
+    },
+    "Previous Photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriges Foto"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous Photo"
           }
         }
       }

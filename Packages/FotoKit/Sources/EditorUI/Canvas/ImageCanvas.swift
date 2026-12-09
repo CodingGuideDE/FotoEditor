@@ -25,6 +25,8 @@ struct ImageCanvas: NSViewRepresentable {
     var viewport = CanvasViewport.fit
     /// Pinch, ⌘-scroll, scroll and space-drag over the canvas.
     var interaction: CanvasInteraction?
+    /// Called once, when the GPU finished the first frame that shows an image.
+    var onFirstImagePresented: (@MainActor @Sendable () -> Void)?
 
     func makeNSView(context: Context) -> CanvasMTKView {
         CanvasMTKView()
@@ -33,6 +35,7 @@ struct ImageCanvas: NSViewRepresentable {
     func updateNSView(_ view: CanvasMTKView, context: Context) {
         view.viewport = viewport
         view.eventMonitor.interaction = interaction
+        view.onFirstImagePresented = onFirstImagePresented
         view.update(
             image: image, cropZoom: cropZoom, zoomTarget: showsWholePhoto ? 0 : 1, animated: animatesCropZoom)
     }
@@ -56,6 +59,8 @@ final class CanvasMTKView: MTKView {
         didSet { if viewport != oldValue { needsDisplay = true } }
     }
     let eventMonitor = CanvasEventMonitor()
+    var onFirstImagePresented: (@MainActor @Sendable () -> Void)?
+    private var hasPresentedImage = false
 
     /// 0 = whole photo with the area outside the crop dimmed, 1 = crop fills the canvas.
     private var zoom: Double?
@@ -167,6 +172,12 @@ final class CanvasMTKView: MTKView {
                 .error("Canvas render failed: \(error.localizedDescription, privacy: .public)")
         }
         commandBuffer.present(drawable)
+        if image != nil, !hasPresentedImage, let callback = onFirstImagePresented {
+            hasPresentedImage = true
+            commandBuffer.addCompletedHandler { _ in
+                Task { @MainActor in callback() }
+            }
+        }
         commandBuffer.commit()
     }
 
