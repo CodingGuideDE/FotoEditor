@@ -6,7 +6,9 @@ extension EditorSession {
     /// `true` while text is typed into the inspector (e.g. a mask name). Menu shortcuts without
     /// modifier keys (tools 1–9, `M`, `O`, `\`, Return, Esc) must be off then, or typing a name
     /// would switch tools or close the photo.
-    public var isEditingText: Bool { maskEditing.renamingMaskID != nil }
+    public var isEditingText: Bool {
+        maskEditing.renamingMaskID != nil || renamingVersionID != nil || isSavePresetPresented
+    }
 
     /// Shows the name field for `id` in the mask list.
     public func beginRenamingMask(_ id: UUID) {

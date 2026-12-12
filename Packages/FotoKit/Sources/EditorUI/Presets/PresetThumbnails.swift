@@ -25,6 +25,8 @@ public final class PresetThumbnails {
     private struct Key: Equatable {
         let source: ObjectIdentifier
         let base: EditRecipe
+        /// Own presets can be added, renamed and deleted.
+        let presets: [Preset]
     }
 
     public init() {}
@@ -32,7 +34,7 @@ public final class PresetThumbnails {
     /// Renders all thumbnails for `base` (the recipe without a preset) if anything changed.
     /// Cancellable: a newer call (e.g. after another edit) replaces this one.
     func update(source: DecodedImage, base: EditRecipe, presets: [Preset]) async {
-        let key = Key(source: ObjectIdentifier(source.image), base: base)
+        let key = Key(source: ObjectIdentifier(source.image), base: base, presets: presets)
         guard key != renderedKey else { return }
 
         if smallSource?.id != key.source {

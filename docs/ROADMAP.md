@@ -52,18 +52,19 @@ Ebenfalls vorgezogen (2026-11-15): Startbildschirm = Bibliothek. `PhotoLibrary` 
 
 ## M3 — Zuschneiden & Geometrie
 
-Erledigt (2026-11-15): Crop mit Seitenverhältnissen (Frei, Original, 1:1, 5:4, 4:3, 3:2, 16:9, jeweils Hoch/Quer), Rezept-Schema v2 und Geometry-Stufe in der Pipeline. Begradigen erledigt (2026-11-19). Offen bleiben Drehen 90° und Spiegeln.
+Erledigt (2026-11-15): Crop mit Seitenverhältnissen (Frei, Original, 1:1, 5:4, 4:3, 3:2, 16:9, jeweils Hoch/Quer), Rezept-Schema v2 und Geometry-Stufe in der Pipeline. Begradigen erledigt (2026-11-19). Drehen 90°, Spiegeln und Perspektive erledigt (2026-12-10, Schema v17).
 
-- [ ] Crop mit Seitenverhältnissen, Begradigen, Drehen 90°, Spiegeln
+- [x] Crop mit Seitenverhältnissen, Begradigen, Drehen 90°, Spiegeln
 - [x] Crop-Overlay mit Drittel-Raster und Handles
-- [ ] Perspektivkorrektur (vertikal/horizontal)
+- [x] Perspektivkorrektur (vertikal/horizontal) (2026-12-10; nur Kanten verbreitern, keine leeren Ecken)
 
 ## M4 — Presets, Kurven, HSL, Color Grading
 
 - [x] Preset-Modell, Intensität, mitgelieferte Presets (≥ 20) (2026-11-21: 23 Presets in 5 Sammlungen, Intensität 0–150 %, Schema v9 `look`; 2026-11-28: 38 Presets in 7 Sammlungen, neu „Kinolook“ und „Kreativ“ sowie Noir/Sepia/Infrarot; danach alle Looks mit R/G/B-Kanalkurven, Körnung und Fade neu abgestimmt, Schema v15)
 - [x] Presets-Panel mit Live-Thumbnails, Sammlungen (2026-11-21)
 - [ ] Favoriten im Presets-Panel
-- [ ] Eigene Presets speichern (Gruppen-Auswahl), Import/Export `.fotopreset`
+- [x] Eigene Presets speichern (Gruppen-Auswahl), Sammlung „Eigene“, Löschen (2026-12-10)
+- [ ] Import/Export `.fotopreset`, Umbenennen eigener Presets
 - [ ] LUT-Import `.cube`
 - [x] Kurven-Editor und Pipeline-Stufe (2026-11-16: RGB/R/G/B plus Farbkurven Farbton/Farbton, Farbton/Sättigung, Farbton/Luminanz, Luminanz/Sättigung, Schema v7. Offen: Kurven-Presets)
 - [x] HSL-Kernel und Panel (2026-11-16)

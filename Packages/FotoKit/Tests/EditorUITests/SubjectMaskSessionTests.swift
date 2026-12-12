@@ -98,4 +98,20 @@ struct SubjectMaskSessionTests {
         session.pickObject(at: NormalizedPoint(x: 0.75, y: 0.75), in: id, extending: false, actionName: "Pick")
         #expect(session.subjectMask(of: id) == subject)
     }
+
+    /// Opening the mask tool starts subject detection, so a subject mask added later needs no
+    /// further Vision run; a second prewarm while it runs starts nothing new.
+    @Test func prewarmDetectsSubjectsBeforeTheMaskIsAdded() async throws {
+        let session = makeSession()
+        session.prewarmMaskDetection()
+        #expect(session.maskEditing.runningDetections == [.subjects])
+        session.prewarmMaskDetection()
+        #expect(session.maskEditing.runningDetections == [.subjects])
+        while !session.maskEditing.runningDetections.isEmpty {
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        #expect(session.pipeline.maskRenderer.segmentation?.detections.contains(.subjects) == true)
+        session.addMask(.subject, actionName: "Add")
+        #expect(session.pipeline.maskRenderer.missingDetections(for: session.recipe).isEmpty)
+    }
 }

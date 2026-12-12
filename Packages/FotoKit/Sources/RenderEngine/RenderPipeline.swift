@@ -105,29 +105,85 @@ public struct RenderPipeline: Sendable {
 // MARK: - Stages
 
 struct GeometryStage: RenderStage {
-    /// Straightens (turns the photo around its center inside a frame of its own extent), then
-    /// crops to the normalized rect (top-left origin) of that frame and moves the result to the
-    /// origin.
+    /// Turns, flips, perspective and straighten (`RenderPipeline.framed`), then crops to the
+    /// normalized rect (top-left origin) of the frame and moves the result to the origin.
     ///
     /// The crop rect is snapped to whole pixels so preview and export never get a
-    /// semi-transparent fractional edge row. When cropping a straightened photo, the source is
+    /// semi-transparent fractional edge row. When cropping a straightened photo, the photo is
     /// clamped before turning: the crop lies on the photo (StraightenGeometry), and the clamp
     /// fills the anti-aliased edge pixels the rounding may touch, so exports have no transparent
     /// corners. Without a crop (crop tool showing the whole frame) the corners stay transparent.
     func apply(to image: CIImage, recipe: EditRecipe) -> CIImage {
         let geometry = recipe.geometry
         guard !geometry.isNeutral else { return image }
-        let frame = image.extent
-        var result = image
-        if geometry.straighten != 0 {
-            let source = geometry.crop == .full ? image : image.clampedToExtent()
-            result = source.transformed(by: RenderPipeline.straightenTransform(for: geometry, in: frame))
-                .cropped(to: frame)
-        }
+        let result = RenderPipeline.framed(image, geometry: geometry, clampBeforeStraighten: geometry.crop != .full)
+        let frame = RenderPipeline.frameExtent(for: image.extent, geometry: geometry)
         guard geometry.crop != .full, let rect = RenderPipeline.cropRect(for: geometry.crop, in: frame) else {
             return result
         }
         return result.cropped(to: rect).transformed(by: CGAffineTransform(translationX: -rect.minX, y: -rect.minY))
+    }
+}
+
+extension RenderPipeline {
+    /// The frame of a photo with `extent` (ARCHITECTURE.md §4.1, GeometryAdjustments): same
+    /// origin, width and height swapped after an odd number of quarter turns.
+    public static func frameExtent(for extent: CGRect, geometry: GeometryAdjustments) -> CGRect {
+        CGRect(origin: extent.origin, size: geometry.frameSize(for: extent.size))
+    }
+
+    /// Inverse of `frameExtent`: where the unturned photo lies for a frame.
+    public static func photoExtent(forFrame frame: CGRect, geometry: GeometryAdjustments) -> CGRect {
+        CGRect(origin: frame.origin, size: geometry.frameSize(for: frame.size))
+    }
+
+    /// `image` (the unturned photo, or a mask on it) turned, flipped, perspective-corrected and
+    /// straightened into its frame, cut to the frame. The same steps as `GeometryMapping`, so
+    /// masks, the canvas and the photo stay on top of each other.
+    ///
+    /// `clampBeforeStraighten` extends the edge pixels before turning (see GeometryStage).
+    public static func framed(
+        _ image: CIImage, geometry: GeometryAdjustments, clampBeforeStraighten: Bool = false
+    ) -> CIImage {
+        let extent = image.extent
+        guard !extent.isEmpty, !extent.isInfinite else { return image }
+        let frame = frameExtent(for: extent, geometry: geometry)
+        var result = image
+        if geometry.normalizedQuarterTurns != 0 || geometry.flipHorizontal || geometry.flipVertical {
+            result = result.transformed(by: orientationTransform(for: geometry, in: extent)).cropped(to: frame)
+        }
+        if let corners = ParameterMapping.perspectiveCorners(geometry, frameSize: frame.size) {
+            // Core Image's y axis points up: the frame's top edge is at maxY.
+            func vector(_ p: CGPoint) -> CGPoint {
+                CGPoint(x: frame.minX + p.x, y: frame.maxY - p.y)
+            }
+            let filter = CIFilter.perspectiveTransform()
+            filter.inputImage = result
+            filter.topLeft = vector(corners.topLeft)
+            filter.topRight = vector(corners.topRight)
+            filter.bottomLeft = vector(corners.bottomLeft)
+            filter.bottomRight = vector(corners.bottomRight)
+            result = (filter.outputImage ?? result).cropped(to: frame)
+        }
+        if geometry.straighten != 0 {
+            let source = clampBeforeStraighten ? result.clampedToExtent() : result
+            result = source.transformed(by: straightenTransform(for: geometry, in: frame)).cropped(to: frame)
+        }
+        return result
+    }
+
+    /// Quarter turns and flips of `GeometryMapping` in Core Image coordinates (y up): maps the
+    /// photo's `extent` onto its frame (same origin).
+    static func orientationTransform(for geometry: GeometryAdjustments, in extent: CGRect) -> CGAffineTransform {
+        let frame = frameExtent(for: extent, geometry: geometry)
+        // y up → y down in the photo, the pixel transform, y down → y up in the frame.
+        let toDown = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: extent.height)
+        let toUp = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: frame.height)
+        return CGAffineTransform(translationX: -extent.minX, y: -extent.minY)
+            .concatenating(toDown)
+            .concatenating(GeometryMapping.orientationTransform(geometry, imageSize: extent.size))
+            .concatenating(toUp)
+            .concatenating(CGAffineTransform(translationX: frame.minX, y: frame.minY))
     }
 }
 

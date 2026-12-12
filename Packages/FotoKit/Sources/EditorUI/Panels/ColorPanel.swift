@@ -9,14 +9,6 @@ struct ColorPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.m) {
-            SectionHeader(
-                EditorTool.color.title,
-                isModified: !session.adjustments.isNeutral(.color),
-                resetLabel: String(localized: "Reset \(EditorTool.color.title)", bundle: .module)
-            ) {
-                session.reset(
-                    .color, actionName: String(localized: "Reset \(EditorTool.color.title)", bundle: .module))
-            }
             if let maskID = session.targetMaskID {
                 MaskWhiteBalanceRow(session: session, maskID: maskID)
             } else {

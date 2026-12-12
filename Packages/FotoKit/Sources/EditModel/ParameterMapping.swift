@@ -179,6 +179,50 @@ public enum ParameterMapping {
         return min(max(geometry.straighten, range.lowerBound), range.upperBound) * .pi / 180
     }
 
+    /// Where the frame's corners go under the perspective correction (pixels, y down).
+    public struct PerspectiveCorners: Sendable {
+        public var topLeft: CGPoint
+        public var topRight: CGPoint
+        public var bottomLeft: CGPoint
+        public var bottomRight: CGPoint
+
+        /// In the order top-left, top-right, bottom-left, bottom-right.
+        public var all: [CGPoint] { [topLeft, topRight, bottomLeft, bottomRight] }
+    }
+
+    /// How far an edge widens at ±100: 0.5 = by half its length.
+    static let perspectiveStrength = 0.5
+
+    /// Perspective as corner positions in a frame of `frameSize`, or `nil` without perspective.
+    ///
+    /// Only edges grow: vertical > 0 widens the top edge, < 0 the bottom edge; horizontal > 0
+    /// makes the right edge taller, < 0 the left one. The opposite edge stays, so the corrected
+    /// photo always covers the whole frame and never leaves empty wedges; what moves outside is
+    /// cut off by the frame.
+    // SPEC: Expand-only correction (no empty corners, no automatic crop needed); no separate
+    // aspect slider. Lightroom-style shrinking with "constrain crop" can follow if needed.
+    public static func perspectiveCorners(_ geometry: GeometryAdjustments, frameSize: CGSize) -> PerspectiveCorners? {
+        guard geometry.hasPerspective else { return nil }
+        let range = GeometryAdjustments.perspectiveRange
+        func amount(_ value: Double) -> Double {
+            min(max(value, range.lowerBound), range.upperBound) / 100 * perspectiveStrength
+        }
+        let v = amount(geometry.perspectiveVertical)
+        let h = amount(geometry.perspectiveHorizontal)
+        let w = frameSize.width
+        let ht = frameSize.height
+        // Half-widths of the top and bottom edges, half-heights of the left and right edges.
+        let top = w / 2 * (1 + max(v, 0))
+        let bottom = w / 2 * (1 + max(-v, 0))
+        let right = ht / 2 * (1 + max(h, 0))
+        let left = ht / 2 * (1 + max(-h, 0))
+        let cx = w / 2
+        let cy = ht / 2
+        return PerspectiveCorners(
+            topLeft: CGPoint(x: cx - top, y: cy - left), topRight: CGPoint(x: cx + top, y: cy - right),
+            bottomLeft: CGPoint(x: cx - bottom, y: cy + left), bottomRight: CGPoint(x: cx + bottom, y: cy + right))
+    }
+
     public static func tone(_ light: LightAdjustments) -> Tone {
         Tone(
             exposureEV: light.exposure,

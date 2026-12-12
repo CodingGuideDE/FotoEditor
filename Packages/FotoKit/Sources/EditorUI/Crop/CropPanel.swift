@@ -11,14 +11,6 @@ struct CropPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.l) {
-            SectionHeader(
-                EditorTool.crop.title,
-                isModified: !session.recipe.isNeutral(.geometry),
-                resetLabel: String(localized: "Reset Crop", bundle: .module)
-            ) {
-                session.reset(.geometry, actionName: String(localized: "Reset Crop", bundle: .module))
-            }
-
             VStack(alignment: .leading, spacing: DS.Spacing.s) {
                 Text(String(localized: "Aspect Ratio", bundle: .module))
                     .font(.captionText)
@@ -46,6 +38,10 @@ struct CropPanel: View {
 
             straightenSlider
 
+            orientationButtons
+
+            perspectiveSection
+
             Text(hint)
                 .font(.captionText)
                 .foregroundStyle(Color.textSecondary)
@@ -62,6 +58,74 @@ struct CropPanel: View {
             }
             .controlSize(.large)
         }
+    }
+
+    /// Turn by 90° and mirror (DESIGN_GUIDELINES.md §5 "Buttons für Drehen und Spiegeln").
+    private var orientationButtons: some View {
+        HStack(spacing: DS.Spacing.s) {
+            orientationButton(
+                String(localized: "Rotate Left", bundle: .module), shortcut: "⌘[", systemImage: "rotate.left"
+            ) { session.rotate(clockwise: false) }
+            orientationButton(
+                String(localized: "Rotate Right", bundle: .module), shortcut: "⌘]", systemImage: "rotate.right"
+            ) { session.rotate(clockwise: true) }
+            orientationButton(
+                String(localized: "Flip Horizontal", bundle: .module), shortcut: nil,
+                systemImage: "arrow.left.and.right.righttriangle.left.righttriangle.right"
+            ) { session.flipHorizontally() }
+            orientationButton(
+                String(localized: "Flip Vertical", bundle: .module), shortcut: nil,
+                systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down"
+            ) { session.flipVertically() }
+        }
+    }
+
+    private func orientationButton(
+        _ title: String, shortcut: String?, systemImage: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .frame(maxWidth: .infinity)
+        }
+        .controlSize(.large)
+        .help(shortcut.map { "\(title) (\($0))" } ?? title)
+        .accessibilityLabel(title)
+    }
+
+    /// Straightens converging lines (buildings shot from below). Only edges grow, so the crop
+    /// never gets empty corners.
+    private var perspectiveSection: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.s) {
+            Text(String(localized: "Perspective", bundle: .module))
+                .font(.captionText)
+                .foregroundStyle(Color.textSecondary)
+            perspectiveSlider(
+                String(localized: "Vertical", bundle: .module),
+                help: String(
+                    localized: "Straightens vertical lines that converge, e.g. buildings shot from below",
+                    bundle: .module),
+                value: Binding(get: { session.perspectiveVertical }, set: { session.setPerspective(vertical: $0) }))
+            perspectiveSlider(
+                String(localized: "Horizontal", bundle: .module),
+                help: String(
+                    localized: "Straightens horizontal lines that converge, e.g. a wall shot from the side",
+                    bundle: .module),
+                value: Binding(get: { session.perspectiveHorizontal }, set: { session.setPerspective(horizontal: $0) }))
+        }
+    }
+
+    private func perspectiveSlider(_ title: String, help: String, value: Binding<Double>) -> some View {
+        AdjustmentSlider(
+            title, value: value, in: GeometryAdjustments.perspectiveRange, neutral: 0,
+            format: { $0.rounded().formatted(.number.sign(strategy: .always(includingZero: false))) }
+        ) { isEditing in
+            if isEditing {
+                session.beginInteraction()
+            } else {
+                session.endInteraction(actionName: String(localized: "Perspective", bundle: .module))
+            }
+        }
+        .help(help)
     }
 
     /// Turns the photo; the frame shrinks automatically so no empty corners appear.

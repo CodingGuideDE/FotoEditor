@@ -21,9 +21,20 @@ extension EditorSession {
     /// actor. Called whenever the canvas image is built, so opening a photo, adding a mask and
     /// undo all trigger it; it returns immediately when there is nothing to do.
     func prepareSegmentationIfNeeded() {
+        startDetections(pipeline.maskRenderer.missingDetections(for: recipe))
+    }
+
+    /// Detects subjects in the background as soon as the mask tool opens, so "Subject" and
+    /// "Background" masks appear right away instead of after Vision's few hundred milliseconds.
+    /// Runs once per photo; returns at once when the detection is done or running.
+    public func prewarmMaskDetection() {
+        let done = pipeline.maskRenderer.segmentation?.detections ?? []
+        startDetections(Set([SubjectMask.Detection.subjects]).subtracting(done))
+    }
+
+    private func startDetections(_ detections: Set<SubjectMask.Detection>) {
         guard let source else { return }
-        let missing = pipeline.maskRenderer.missingDetections(for: recipe)
-            .subtracting(maskEditing.runningDetections).subtracting(maskEditing.failedDetections)
+        let missing = detections.subtracting(maskEditing.runningDetections).subtracting(maskEditing.failedDetections)
         guard !missing.isEmpty else { return }
         maskEditing.runningDetections.formUnion(missing)
         let image = source.image

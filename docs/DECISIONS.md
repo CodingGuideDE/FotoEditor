@@ -67,3 +67,11 @@ Vorlage:
 - Entscheidung: Kernel-Quelltexte liegen als Ressource (`.copy("Shaders")`) in `RenderEngine` und werden beim Start mit `CIKernel.kernels(withMetalString:)` kompiliert. `KernelLibrary.warmUp()` läuft beim App-Start im Hintergrund.
 - Alternativen: Kompilierung beim Build (benötigt die Toolchain auf jedem Rechner), Kernel im App-Target (bricht Modulgrenzen).
 - Konsequenzen: Kein Toolchain-Zwang, Tests laufen überall. Die erste Kompilierung dauert ca. 0,7 s (Messung M0, danach vom System gecacht). Syntaxfehler zeigen sich erst zur Laufzeit, deshalb ist der Test `kernelsCompile` Pflicht.
+
+## ADR-009: Bearbeitungs-Versionen pro Foto im Katalog
+- Status: Akzeptiert · Datum: 2026-12-09
+- Kontext: Der Nutzer möchte einfach mehrere Bearbeitungen desselben Fotos anlegen und zwischen ihnen wechseln (PRODUCT_SPEC §8 „Versionen“, vorgezogen aus P2).
+- Entscheidung: Versionen leben im Katalog, nicht im Rezept. `EditModel/Versions/EditVersionSet` (nie leer, eine aktive Version) und `EditVersionCoder` (JSON; jede Bearbeitung mit `RecipeCoder`, also mit allen Migrationen). `PhotoAsset.recipeData` bleibt die Bearbeitung der **aktiven** Version, damit Thumbnails, Filmstreifen, „Bearbeitet“ und Export unverändert funktionieren; `versionsData` und `versionCount` (optional, automatische SwiftData-Migration) gibt es nur bei mehr als einer Version. Lesen und Schreiben nur über `PhotoLibrary.versions(for:)` / `saveVersions(_:for:)`. Im Editor hält `EditorSession.versionSet` die Liste; `recipe` ist die aktive Bearbeitung, `currentVersions` beides zusammen.
+- Alternativen: Virtuelle Kopien als eigene Katalogeinträge (wie Lightroom), was die Bibliothek mit Kacheln füllt und das Vergleichen erschwert; Versionen im `EditRecipe`, was das Rezept aufbläht, Presets und Kopieren/Einfügen verkompliziert und einen Schema-Sprung bräuchte.
+- Konsequenzen: Kein Schema-Sprung des Rezepts. Wechseln, Anlegen, Umbenennen und Löschen sind nicht rückgängig zu machen; Wechseln leert den Undo-Verlauf, damit ein Undo nie eine nicht sichtbare Version ändert. Export „alle Versionen“ und Vergleich zweier Versionen folgen später.
+

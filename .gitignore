@@ -17,3 +17,9 @@ Packages/FotoKit/Package.resolved
 # Test output
 *.xcresult
 Tests/**/Output/
+
+# Claude Code sessions (worktrees, local settings)
+.claude/
+
+# Private planning, not part of the app
+marketing/

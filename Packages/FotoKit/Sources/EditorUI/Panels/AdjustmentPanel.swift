@@ -5,18 +5,10 @@ import SwiftUI
 /// Slider panel generated from `ParameterDescriptor`s for one adjustment group.
 struct AdjustmentPanel: View {
     let group: AdjustmentGroup
-    let title: String
     @Bindable var session: EditorSession
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.m) {
-            SectionHeader(
-                title,
-                isModified: !session.adjustments.isNeutral(group),
-                resetLabel: String(localized: "Reset \(title)", bundle: .module)
-            ) {
-                session.reset(group, actionName: String(localized: "Reset \(title)", bundle: .module))
-            }
             ForEach(ParameterDescriptor.parameters(in: group)) { descriptor in
                 slider(for: descriptor)
             }

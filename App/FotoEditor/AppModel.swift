@@ -6,6 +6,7 @@ import Library
 import LibraryUI
 import MediaIO
 import Observation
+import RenderEngine
 import os
 
 /// App-level state: the photo catalog and which photo (if any) is open in the editor.
@@ -24,6 +25,11 @@ final class AppModel {
     private var openAsset: PhotoAsset?
     /// Pending debounced save of the open photo's edit.
     private var pendingSave: Task<Void, Never>?
+    /// Decoded previews shared by all editor sessions: the open photo and its neighbors in the
+    /// filmstrip, so switching to the next or previous photo shows it at once.
+    @ObservationIgnored private let renderService = RenderService(capacity: 3)
+    /// Decodes the open photo's neighbors in the background; replaced when another photo opens.
+    @ObservationIgnored private var prefetchTask: Task<Void, Never>?
     /// Saves this long after the last change (docs/ARCHITECTURE.md §3.4).
     private static let saveDelay = Duration.milliseconds(500)
     var isImporterPresented = false
@@ -146,15 +152,36 @@ final class AppModel {
         saveOpenPhoto()
         do {
             let url = try library.resolveURL(of: asset)
-            let recipe = try library.recipe(for: asset)
-            let session = EditorSession(url: url, recipe: recipe)
+            let versions = try library.versions(for: asset)
+            let session = EditorSession(
+                url: url, recipe: versions.active.recipe, versions: versions, renderService: renderService)
             session.onRecipeChange = { [weak self] _ in self?.scheduleSave() }
             self.session = session
             openAsset = asset
             lastOpenedAssetID = asset.id
+            prefetchNeighbors(of: url)
         } catch {
             alert = AlertContent(
                 title: String(localized: "Photo could not be opened"), message: error.localizedDescription)
+        }
+    }
+
+    /// Decodes the photos before and after `url` in the filmstrip once `url` itself is decoded
+    /// (sharing that decode with the editor, so it never competes with opening the photo).
+    private func prefetchNeighbors(of url: URL) {
+        prefetchTask?.cancel()
+        let neighbors = [1, -1].compactMap { adjacentPhoto($0) }.compactMap { try? library.resolveURL(of: $0) }
+        let service = renderService
+        let size = EditorSession.previewMaxPixelSize
+        prefetchTask = Task.detached(priority: .utility) {
+            // The session holds access to the open photo; this only waits for its decode.
+            await service.prefetch(url, maxPixelSize: size)
+            for neighbor in neighbors {
+                guard !Task.isCancelled else { return }
+                let isAccessing = neighbor.startAccessingSecurityScopedResource()
+                await service.prefetch(neighbor, maxPixelSize: size)
+                if isAccessing { neighbor.stopAccessingSecurityScopedResource() }
+            }
         }
     }
 
@@ -263,23 +290,24 @@ final class AppModel {
         pendingSave = Task { [weak self] in
             try? await Task.sleep(for: Self.saveDelay)
             guard !Task.isCancelled, let self, let session = self.session else { return }
-            self.persist(session.recipe)
+            self.persist(session.currentVersions)
         }
     }
 
     /// Writes the open photo's recipe to the catalog and ends the session's editing.
     private func saveOpenPhoto() {
         guard let session else { return }
-        persist(session.close())
+        session.close()
+        persist(session.currentVersions)
     }
 
     /// The original file is never touched; only the catalog entry changes.
-    private func persist(_ recipe: EditRecipe) {
+    private func persist(_ versions: EditVersionSet) {
         pendingSave?.cancel()
         pendingSave = nil
         guard let openAsset else { return }
         do {
-            try library.saveRecipe(recipe, for: openAsset)
+            try library.saveVersions(versions, for: openAsset)
         } catch {
             logger.error("Saving the edit failed: \(error.localizedDescription, privacy: .public)")
             alert = AlertContent(

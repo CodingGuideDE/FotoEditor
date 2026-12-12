@@ -19,28 +19,28 @@ Ziel: Die App soll sich anfühlen wie eine Apple-App aus der Fotos-Familie, mit 
 │ ● ● ●  ‹ Bibliothek  IMG_2041.CR3                   ↶ ↷  ◐  ▤  ( Exportieren ) │ ← Toolbar (Glass)
 │                      Canon EOS R5 · 35 mm · ƒ/2.8 · 1/250 s · ISO 200             │   Untertitel
 ├──────────────────────────────────────────────────────┬─────────────────────┤
-│                                                      │ ◎  ⌗  ☀  💧 … ◌    │ ← ToolTabBar
-│                                                      ├─────────────────────┤
-│                                                      │ LICHT          ↺    │
-│                                                      │                     │
-│                    C A N V A S                       │ Belichtung    +0.35 │
-│                                                      │ ─────────●───────   │
-│                                                      │ Kontrast        +12 │
-│                                                      │ ───────────●─────   │
-│                                                      │ …                   │
-│                 [ 100 % ▾ ]  [ ▢ | ▢ ]               │                     │
-│                     ↑ schwebende Canvas-Controls      ├─────────────────────┤
-│                                                      │ ▁▃▅▇▅▃▁  Histogramm │
+│ (Vorher)              ┃              (Nachher)       │ ▁▃▅▇▅▃▁  Histogramm │ ← oben
+│                       ┃                              ├─────────────────────┤
+│                       ┃                              │ ◎  ⌗  ☀  💧 … ◌    │ ← ToolTabBar (Icon + Name)
+│                      (⇆)  Vorher/Nachher-Linie       ├─────────────────────┤
+│                       ┃                              │ Licht [3]  Zurücks. │ ← Werkzeug-Kopf
+│        C A N V A S    ┃                              │ Helligkeit, Kontr…  │
+│                       ┃                              │ • Belichtung  +0.35 │
+│                       ┃                              │ ─────────●───────   │
+│                       ┃                              │ …                   │
+│                 [ − Einpassen + ]                    │ 💡 Doppelklick …    │
 ├──────────────────────────────────────────────────────┤                     │
 │ ‹  ▢ ▢ ▣ ▢ ▢ ▢ ▢      3 von 18  ›    Filmstreifen    │                     │
 └──────────────────────────────────────────────────────┴─────────────────────┘
 ```
 
 - **Inspector** rechts mit fester Breite von 340 pt (`Size.inspectorWidth`), einklappbar (`⌥⌘I`). Bei eingeklapptem Inspector bekommt das Canvas die volle Breite.
-- **ToolTabBar** oben im Inspector: eine Reihe von Icon-Buttons (SF Symbols, 28 × 28 pt Trefferfläche). Bei zu vielen Tabs für die Breite kommt eine zweite Zeile, kein Scrollen. Tooltip zeigt Name und Shortcut („Licht – 3“).
-- **Histogramm** unten im Inspector, einklappbar. Es bleibt sichtbar, während das Panel darüber scrollt.
+- **Histogramm** ganz oben im Inspector, einklappbar, dort, wo der Blick beim Regeln ohnehin ist. Es bleibt sichtbar, während das Panel scrollt.
+- **ToolTabBar** darunter: Icon **mit Namen darunter**, fünf pro Zeile (zehn Werkzeuge = zwei Zeilen), kein Scrollen. Tooltip zeigt Name und Shortcut („Licht – 3“).
+- **Werkzeug-Kopf** (`ToolHeader`) oben im scrollenden Panel: Name groß (`Font.toolHeaderTitle`, 20 pt), daneben das Kürzel als Badge, rechts „Zurücksetzen“ (bei Presets „Preset entfernen“, bei Masken „Alle Masken entfernen“). Keine Beschreibung darunter (Entscheidung 2026-12-12); `EditorTool.summary` dient nur noch als VoiceOver-Hinweis der Tabs. Er ersetzt den Versalien-Titel, mit dem die Panels früher begannen; Panels beginnen direkt mit ihrem Inhalt, Unterabschnitte behalten ihren `SectionHeader`.
+- **Vorher/Nachher-Split** (Toolbar-Schalter, `Y`): links der Linie das Foto nur mit Zuschnitt, Drehung und Perspektive, rechts mit allen Bearbeitungen. Die weiße Linie mit rundem Griff (⇆) lässt sich ziehen (Zeigerstil `columnResize`, VoiceOver und Pfeiltasten in 5-%-Schritten); Labels „Vorher“/„Nachher“ als Glas-Kapseln in den oberen Ecken. Nur der Griffbereich nimmt Klicks an, sonst wird weiter verschoben/gezoomt. Beim Zuschneiden aus. `\` halten zeigt weiterhin das ganze Original.
 - **Canvas-Controls** (Zoom, Vorher/Nachher-Split, Masken-Overlay) schweben unten mittig über dem Canvas als **Liquid-Glass**-Kapsel (`.glassEffect()`). Sie blenden sich bei Mausinaktivität nach 2 s aus.
-- **Toolbar** des Fensters: System-Toolbar (`.toolbar`) mit „‹ Bibliothek“ (Text + Chevron, `Esc`), Dateiname als Titel und die Aufnahmedaten als Untertitel (`navigationSubtitle`, z. B. „Canon EOS R5 · 35 mm · ƒ/2.8 · 1/250 s · ISO 200“; fehlende Werte entfallen), rechts Undo/Redo, Vorher/Nachher, Filmstreifen-Schalter und abgesetzt **„Exportieren“ als einziger prominenter Button** (`.glassProminent`).
+- **Toolbar** des Fensters: System-Toolbar (`.toolbar`) mit „‹ Bibliothek“ (Text + Chevron, `Esc`), Dateiname als Titel und die Aufnahmedaten als Untertitel (`navigationSubtitle`, z. B. „Canon EOS R5 · 35 mm · ƒ/2.8 · 1/250 s · ISO 200“; fehlende Werte entfallen), rechts Undo/Redo, Vorher/Nachher, Filmstreifen-Schalter, **Versionen** (`square.stack`, gefüllt bei mehreren Versionen; Popover mit Liste, Häkchen und Hervorhebung der aktiven Version, Klick wechselt, `…`-Menü bzw. Kontextmenü zum Umbenennen und Löschen, darunter „Neue Version aus aktueller Bearbeitung“ und „Neue Version vom Original“) und abgesetzt **„Exportieren“ als einziger prominenter Button** (`.glassProminent`).
 - **Filmstreifen** unter dem Canvas, nicht unter dem Inspector: Der Inspector behält die volle Fensterhöhe, die Werkzeuge bleiben rechts. Er zeigt die Fotos in der Reihenfolge der Bibliothek (gewählte Sammlung und Sortierung; liegt das offene Foto nicht in der Sammlung, alle Fotos). Das offene Foto trägt einen Akzentrahmen, die anderen sind abgedunkelt und hellen sich beim Hover auf. Pfeil-Buttons und „3 von 18“ an den Rändern; er scrollt animiert zum offenen Foto. Ein-/ausblenden mit `F` (Toolbar-Schalter, Menü Darstellung), die Einstellung bleibt erhalten. Beim Wechsel bleibt das gewählte Werkzeug aktiv (außer Zuschneiden).
 
 ### 2.2 Bibliothek
@@ -121,7 +121,7 @@ Belichtung                         +0.35
                ↑ Neutral  ↑ Wert
 ```
 
-- **Aufbau:** Label links, Wert rechts in einer Zeile, darunter die Spur (2 pt hoch) mit Knopf (12 pt Kreis, weiß, dezenter Schatten).
+- **Aufbau:** Label links, Wert rechts in einer Zeile, darunter die Spur (2 pt hoch) mit Knopf (12 pt Kreis, weiß, dezenter Schatten). Ist der Wert nicht neutral, steht ein 4-pt-Punkt (`modifiedIndicator`) vor dem Label. Beim Ziehen wächst der Knopf auf 125 %.
 - **Greifbereich:** Unsichtbar 28 pt hoch um Spur und Knopf (`DS.Size.sliderHitHeight`), damit der Knopf leicht zu treffen ist. Er ragt in den Abstand zwischen den Slidern, ohne das Layout zu verändern. Der Mauszeiger zeigt dort eine Hand (geöffnet, beim Ziehen geschlossen).
 - **Füllung** vom **Neutralpunkt** zum Wert. Bei bipolaren Slidern liegt der Neutralpunkt in der Mitte, bei unipolaren links.
 - **Spezial-Spuren:** Temperatur (Blau → Gelb), Tönung (Grün → Magenta), HSL-Farbton (Verlauf der Nachbarfarben), Sättigung (Grau → Bandfarbe).
@@ -143,13 +143,16 @@ Belichtung                         +0.35
 
 ### 4.2 `ToolTabBar`
 
-- Icon-Buttons ohne Text. Der aktive Tab hat das Icon in `accent` mit einem dezenten Hintergrund-Pill (`Radius.medium`).
-- Ein Tab mit Änderungen trägt einen 4-pt-Punkt (`modifiedIndicator`) unten am Icon.
+- Icon (15 pt) mit Namen darunter (`Font.toolTabLabel`, 10 pt, schrumpft bis 80 % statt abzuschneiden), 44 pt hoch, fünf pro Zeile. Abstände: 4 pt zwischen Tabs, 8 pt zwischen den Zeilen, 4 pt zwischen Icon und Name, 16 pt zum Inspector-Rand; die Beschreibungszeile darunter fluchtet mit dem Panel (24 pt). Reine Icons waren nicht verständlich: HSL, Farbe und Detail sahen gleich aus.
+- Der aktive Tab ist in `accent` mit getöntem Hintergrund-Pill (`toolTabSelectedFill`, `Radius.medium`); Hover hellt dezent auf.
+- Ein Tab mit Änderungen trägt einen 4-pt-Punkt (`modifiedIndicator`) oben rechts.
+- Optional (`showsDescription`) steht unter den Tabs in einem Satz, was das Werkzeug tut; beim Hover über einen anderen Tab „**Name:** Beschreibung“. Im Editor aus; dort steht keine Werkzeugbeschreibung (2026-12-12).
+- In Slider-Werkzeugen steht unter dem Panel der Hinweis „Doppelklick auf einen Regler setzt ihn zurück. Halte beim Ziehen ⌥ für feine Schritte.“
 - Tastatur: `1`–`9`, `M` für Masken. `⌃Tab` wechselt zum nächsten Tab.
 
 ### 4.3 `SectionHeader`
 
-Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der nur erscheint, wenn die Sektion geändert ist. Sektionen sind optional einklappbar (Chevron).
+Versalien-Titel links, rechts ein **beschrifteter** Reset-Button („↺ Licht zurücksetzen“, `accent`), der nur erscheint, wenn die Sektion geändert ist. Ein bloßer Pfeil wurde nicht als „Zurücksetzen“ erkannt. Sektionen sind optional einklappbar (Chevron).
 
 ### 4.4 Weitere eigene Komponenten
 
@@ -159,6 +162,8 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 | `CurveEditor` | quadratisch, Raster 4 × 4, Histogramm im Hintergrund. Klick fügt Punkt hinzu, Ziehen nach außen oder Doppelklick entfernt ihn. Kanalwahl als Segmented Control (RGB/R/G/B). |
 | `HSLBandPicker` | 8 farbige Kreise als Auswahl, darunter drei Slider für das gewählte Band. Alternativ eine Ansicht „Alle Farben“ mit Slidern je Band. Darunter eine Zeile mit Pipetten-Button (`eyedropper`, Toggle) und den gewählten Farben als Kreise in ihrer eigenen Farbe; für eine gewählte Farbe zusätzlich der Regler „Bereich“ und ein Entfernen-Button. Im Pipetten-Modus: Fadenkreuz-Cursor, Hinweis-Kapsel oben auf der Arbeitsfläche, Esc bricht ab. |
 | `PresetTile` | Thumbnail (4:3 oder 1:1) mit Name darunter. Die Auswahl ist ein 2-pt-`accent`-Rahmen. Gedrückt halten auf dem Thumbnail zeigt das Original. |
+
+**Regel (2026-12-10):** Im scrollenden Inspektor darf keine Höhe aus der verfügbaren Breite folgen (kein `aspectRatio(1)`, keine Breite → Höhe per `GeometryReader`). Bei angeschlossener Maus belegt der klassische Scrollbalken Breite. Liegt der Inhalt knapp an der Grenze, erscheint und verschwindet der Balken endlos, und AppKit stürzt mit „more Update Constraints in Window passes than there are views“ ab. Feste Höhen kommen aus Tokens (`DS.Size.presetThumbnailHeight`, `curveEditorHeight`).
 | `MaskList` | Liste der Masken mit Mini-Thumbnail, Name, Ein/Aus-Auge. Darunter „+ Maske hinzufügen“ als Menü mit SF Symbols je Typ. |
 | `HistogramView` | RGB-Kurven additiv überlagert (`plusLighter`, Überlappung wird weiß), 60 pt hoch. Klick schaltet zwischen RGB und Luminanz um (gemerkt). Clipping-Dreiecke oben links (Tiefen, `clipShadows`) und oben rechts (Lichter, `clipHighlights`), grau, solange nichts beschnitten ist. Ein Klick auf ein Dreieck schaltet das Clipping-Overlay auf dem Foto um (wie `J`); bei aktivem Overlay haben die Dreiecke einen Rand. Skaliert auf den höchsten Bin ohne die beiden Randbins. |
 
@@ -166,8 +171,8 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 
 - **Reihenfolge der Slider** innerhalb eines Panels: von grob nach fein, wie in PRODUCT_SPEC.md §6.
 - **Panels werden aus `ParameterDescriptor` generiert.** Es gibt keine handverdrahteten Slider-Listen. Ausnahmen sind nur Spezialkomponenten (Kurven, Farbräder, Masken, Crop).
-- **Presets-Panel:** Sammlungen als horizontale Chips oben, darunter ein Grid mit 2 Spalten. Ist ein Preset ausgewählt, erscheint unten fixiert ein Intensitäts-Slider.
-- **Crop-Panel:** Seitenverhältnis-Chips (Original, Frei, 1:1, 4:5, 3:2, 16:9, …, Hoch/Quer-Umschalter), Begradigen-Slider, Buttons für Drehen und Spiegeln. Auf dem Canvas liegen Drittel-Raster und Handles. Während des Croppens wird der Rest des Fensters abgedunkelt. `↩` übernimmt, `Esc` bricht ab.
+- **Presets-Panel:** Sammlungen als horizontale Chips oben, darunter ein Grid mit 2 Spalten. Unter den Chips „Bearbeitung als Preset sichern …“: Sheet mit Name und Checkboxen für die Gruppen (Return sichert, Esc bricht ab; währenddessen sind Kürzel ohne Modifier aus). Eigene Presets stehen in der Sammlung „Eigene“, Kontextmenü „Preset löschen …“ mit Bestätigung. Ist ein Preset ausgewählt, erscheint unten fixiert ein Intensitäts-Slider.
+- **Crop-Panel:** Seitenverhältnis-Chips (Original, Frei, 1:1, 4:5, 3:2, 16:9, …, Hoch/Quer-Umschalter), Begradigen-Slider, Buttons für Drehen (`⌘[` / `⌘]`, auch im Menü „Werkzeuge“ und in jedem Werkzeug verfügbar) und Spiegeln, darunter „Perspektive“ mit den Slidern Vertikal und Horizontal. Auf dem Canvas liegen Drittel-Raster und Handles. Während des Croppens wird der Rest des Fensters abgedunkelt. `↩` übernimmt, `Esc` bricht ab.
 - **Masken-Panel:** oben die Maskenliste, darunter die Werkzeuge der aktiven Maskenkomponente (Pinselgröße usw.), darunter die lokalen Slider. Die aktive Maske ist auf dem Canvas mit Handles sichtbar. Umbenennen per Doppelklick auf eine Zeile oder Kontextmenü „Maske umbenennen …“: Inline-Textfeld, Return oder Wegklicken übernimmt, Esc verwirft, ein leerer Name behält den alten. Eine neue Objekt-Maske öffnet ihr Namensfeld sofort mit markiertem Namen: einfach tippen und Return drücken. Der erste Klick wählt die Maske sofort aus, ein erneuter Klick auf die ausgewählte Maske wählt sie wieder ab. Die lokalen Slider sind gruppiert wie die globalen Seiten: „Licht“, „Farbe“ (mit Weißabgleich-Zeile: „Auto“ und Pipette, wirken nur auf die Maske; ohne Lichtquellen-Presets und Kelvin, weil die Masken-Temperatur das schon abgeglichene Foto verschiebt) und „Tönungsfarbe“. Ein Hinweis unter der Überschrift „Anpassungen“ sagt, dass auch die anderen Werkzeuge die ausgewählte Maske bearbeiten.
 - **Maske in anderen Tabs:** Solange eine Maske ausgewählt ist, wirken Licht bis Effekte nur auf sie. Unten rechts im Canvas steht dann eine Liquid-Glass-Kapsel mit Masken-Symbol in Akzentfarbe, „Bearbeite <Name>“ (Klick öffnet den Masken-Tab) und einem ✕ (Maske abwählen, auch `Esc`). Zusätzlich steht im Inspector direkt unter der Werkzeugleiste ein Hinweisstreifen (`MaskTargetBanner`, auch im Masken-Tab): Masken-Symbol, „Nur diese Maske“ und der Name, Hintergrund und Rand in Akzentfarbe (`maskTargetBackground`/`maskTargetBorder`) und ein Knopf „Ganzes Bild“, der die Maske abwählt. Ohne ausgewählte Maske verschwindet er, und alle Werkzeuge wirken wieder auf das ganze Foto. Im Farb-Panel ersetzt die Masken-Weißabgleich-Zeile (Auto + Pipette) das Preset-Menü; Kelvin entfällt.
 
@@ -176,7 +181,9 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 | Aktion | Kürzel |
 |---|---|
 | Werkzeug 1–9 / Masken | `1`–`9` / `M` |
-| Vorher/Nachher (halten) | `\` |
+| Neue Version (Kopie der aktuellen Bearbeitung) | `⌘D` |
+| Vorher/Nachher-Split ein/aus | `Y` |
+| Original (halten) | `\` |
 | Filmstreifen ein/aus | `F` |
 | Split-Vergleich ein/aus | `⇧\` |
 | Einpassen / 100 % | `⌘0` / `⌘1` |
@@ -192,12 +199,12 @@ Versalien-Titel links, rechts ein Reset-Button (`arrow.counterclockwise`), der n
 | Fotos importieren | `⇧⌘I` |
 | Zurück zur Bibliothek (wählt zuerst eine bearbeitete Maske ab, beim Zuschneiden bricht es ab) | `Esc` |
 | Aus Bibliothek entfernen (Auswahl) | `⌘⌫` |
-| Nächstes/vorheriges Foto (Menü Foto) | `→` / `←` (wenn kein Slider oder Farbrad fokussiert ist, `FocusedValues.usesArrowKeys`) |
+| Nächstes/vorheriges Foto (Menü Foto) | `→` / `←` (wenn kein Slider oder Farbrad fokussiert ist, `FocusedValues.usesArrowKeys`; die Befehle lesen das per `@FocusedValue(\.arrowKeyControlFocused)` direkt, nie über Zustand der Sitzung: sonst Layout-Endlosschleife und Absturz, 2026-12-10) |
 | Pinselgröße | `[` / `]` |
 
 Alle Kürzel erscheinen in den Menüs der Menüleiste. Es gibt keine versteckten Kürzel.
 
-Kürzel **ohne** Modifier (Werkzeuge `1`–`9`, `M`, `O`, `F`, `[`, `]`, `\`, `←`/`→`, Return, Esc) sind aus, solange Text eingegeben wird (`EditorSession.isEditingText`), sonst würde Tippen das Werkzeug wechseln oder das Foto schließen. Wer ein neues Textfeld im Editor baut, muss diesen Zustand setzen.
+Kürzel **ohne** Modifier (Werkzeuge `1`–`9`, `M`, `O`, `F`, `Y`, `[`, `]`, `\`, `←`/`→`, Return, Esc) sind aus, solange Text eingegeben wird (`EditorSession.isEditingText`), sonst würde Tippen das Werkzeug wechseln oder das Foto schließen. Wer ein neues Textfeld im Editor baut, muss diesen Zustand setzen.
 
 ## 7. Texte und Ton
 

@@ -46,6 +46,33 @@ public enum EditorTool: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// One sentence on what the tool is for: the accessibility hint of its tab (VoiceOver). Not shown
+    /// in the inspector (user decision 2026-12-12).
+    public var summary: String {
+        switch self {
+        case .presets: String(localized: "Give the photo a ready-made look with one click.", bundle: .module)
+        case .crop: String(localized: "Crop, straighten and rotate the photo.", bundle: .module)
+        case .light: String(localized: "Brightness, contrast, highlights and shadows.", bundle: .module)
+        case .color: String(localized: "White balance, vibrance and saturation.", bundle: .module)
+        case .hsl: String(localized: "Change single colors, e.g. make the sky bluer.", bundle: .module)
+        case .colorGrading:
+            String(localized: "Tint shadows, midtones and highlights for a mood.", bundle: .module)
+        case .curves: String(localized: "Fine-tune brightness and contrast with a curve.", bundle: .module)
+        case .detail: String(localized: "Sharpen the photo and reduce noise.", bundle: .module)
+        case .effects: String(localized: "Vignette and film grain.", bundle: .module)
+        case .masks:
+            String(localized: "Edit only part of the photo, e.g. the sky or a person.", bundle: .module)
+        }
+    }
+
+    /// The panel is mostly sliders, so the inspector explains how to use them.
+    var usesSliders: Bool {
+        switch self {
+        case .light, .color, .hsl, .colorGrading, .detail, .effects: true
+        case .presets, .crop, .curves, .masks: false
+        }
+    }
+
     /// Single-key shortcut (DESIGN_GUIDELINES.md §6).
     public var shortcut: Character {
         switch self {

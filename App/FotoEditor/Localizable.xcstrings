@@ -97,7 +97,43 @@
         }
       }
     },
+    "Flip Horizontal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Horizontal spiegeln"
+          }
+        }
+      }
+    },
+    "Flip Vertical": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vertikal spiegeln"
+          }
+        }
+      }
+    },
     "FotoEditor": {},
+    "Hide Before/After": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorher/Nachher ausblenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide Before/After"
+          }
+        }
+      }
+    },
     "Hide Filmstrip": {
       "localizations": {
         "de": {
@@ -150,6 +186,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Größere Miniaturen"
+          }
+        }
+      }
+    },
+    "New Version": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neue Version"
           }
         }
       }
@@ -278,6 +324,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alle Anpassungen zurücksetzen"
+          }
+        }
+      }
+    },
+    "Rotate Left": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach links drehen"
+          }
+        }
+      }
+    },
+    "Rotate Right": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach rechts drehen"
+          }
+        }
+      }
+    },
+    "Show Before/After": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorher/Nachher einblenden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show Before/After"
           }
         }
       }

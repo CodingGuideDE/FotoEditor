@@ -20,9 +20,8 @@ struct LocalStage {
         let photoExtent = Self.uncroppedExtent(of: image.extent, crop: recipe.geometry.crop)
         var result = image
         for mask in recipe.masks where mask.hasVisibleEffect {
-            let maskImage = Self.straightened(
-                maskRenderer.mask(for: mask, in: photoExtent), geometry: recipe.geometry, frame: photoExtent
-            ).cropped(to: image.extent)
+            let maskImage = Self.framed(mask, recipe: recipe, frame: photoExtent, renderer: maskRenderer)
+                .cropped(to: image.extent)
             let adjusted = Self.adjust(result, with: mask.adjustments.asRecipe, renderScale: renderScale)
             let blend = CIFilter.blendWithMask()
             blend.inputImage = adjusted
@@ -44,11 +43,16 @@ struct LocalStage {
         return EffectsStage.apply(to: detailed, recipe: adjustments)
     }
 
-    /// Masks are stored on the unturned photo; turn them like GeometryStage turns the photo
-    /// (around the center of the frame, which has the photo's size).
-    static func straightened(_ mask: CIImage, geometry: GeometryAdjustments, frame: CGRect) -> CIImage {
-        guard geometry.straighten != 0 else { return mask }
-        return mask.transformed(by: RenderPipeline.straightenTransform(for: geometry, in: frame))
+    /// Masks are stored on the unturned photo: render one over the photo that belongs to
+    /// `frame`, then turn, flip, correct and straighten it exactly like GeometryStage does.
+    static func framed(
+        _ mask: LocalAdjustmentMask, recipe: EditRecipe, frame: CGRect, renderer: MaskRenderer
+    ) -> CIImage {
+        let geometry = recipe.geometry
+        let photo = RenderPipeline.photoExtent(forFrame: frame, geometry: geometry)
+        let image = renderer.mask(for: mask, in: photo)
+        guard geometry.changesFrame || geometry.straighten != 0 else { return image }
+        return RenderPipeline.framed(image.cropped(to: photo), geometry: geometry)
     }
 
     /// Where the whole (uncropped) photo lies in the coordinates of the cropped image that
@@ -70,8 +74,7 @@ extension RenderPipeline {
     /// (crop taken into account). Used for the mask overlay in the editor.
     public func maskImage(for mask: LocalAdjustmentMask, recipe: EditRecipe, renderedExtent: CGRect) -> CIImage {
         let photoExtent = LocalStage.uncroppedExtent(of: renderedExtent, crop: recipe.geometry.crop)
-        return LocalStage.straightened(
-            maskRenderer.mask(for: mask, in: photoExtent), geometry: recipe.geometry, frame: photoExtent
-        ).cropped(to: renderedExtent)
+        return LocalStage.framed(mask, recipe: recipe, frame: photoExtent, renderer: maskRenderer)
+            .cropped(to: renderedExtent)
     }
 }

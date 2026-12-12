@@ -390,4 +390,15 @@ struct ThumbnailRendererTests {
         #expect(rendered.width == image.width && rendered.height == image.height)
         #expect(try firstPixelBrightness(rendered) > 120)
     }
+
+    /// A cropped photo's thumbnail is only the crop: no black bars where the cut-off part was.
+    @Test func croppedThumbnailHasTheCroppedSizeWithoutBars() async throws {
+        let image = try grayImage(100)
+        var recipe = EditRecipe()
+        recipe.geometry.crop = NormalizedRect(x: 0.5, y: 0, width: 0.5, height: 0.5)
+        let rendered = try #require(await ThumbnailRenderer.render(image, recipe: recipe))
+        #expect(rendered.width == 4 && rendered.height == 4)
+        // Averaged over the whole thumbnail: black bars would pull it far below the photo's grey.
+        #expect(abs(try firstPixelBrightness(rendered) - 100) < 6)
+    }
 }

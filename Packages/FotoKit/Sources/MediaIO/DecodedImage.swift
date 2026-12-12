@@ -14,4 +14,14 @@ public struct DecodedImage: @unchecked Sendable {
     /// The camera's white balance in Kelvin for RAW files (`CIRAWFilter.neutralTemperature` as
     /// decoded), `nil` for other formats. The Color panel shows Kelvin relative to it.
     public var asShotTemperature: Double? = nil
+
+    public init(
+        image: CIImage, isRAW: Bool, originalPixelSize: CGSize, contentType: UTType, asShotTemperature: Double? = nil
+    ) {
+        self.image = image
+        self.isRAW = isRAW
+        self.originalPixelSize = originalPixelSize
+        self.contentType = contentType
+        self.asShotTemperature = asShotTemperature
+    }
 }

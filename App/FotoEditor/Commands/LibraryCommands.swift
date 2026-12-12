@@ -7,12 +7,15 @@ import SwiftUI
 struct LibraryCommands: Commands {
     let model: AppModel
     @AppStorage(EditorLayout.showsFilmstripKey) private var showsFilmstrip = true
+    /// A slider or color wheel has keyboard focus and uses ← / → itself. Read from the focus
+    /// directly, never copied into the session: see `FocusedValues.arrowKeyControlFocused`.
+    @FocusedValue(\.arrowKeyControlFocused) private var arrowKeyControlFocused
 
     /// Keys without modifiers belong to a text field being typed in, and ← / → to a focused
     /// slider, so they are off meanwhile.
     private var areBareKeysFree: Bool {
         guard let session = model.session else { return false }
-        return !session.isEditingText && !session.isArrowKeyControlFocused
+        return !session.isEditingText && arrowKeyControlFocused != true
     }
 
     var body: some Commands {
@@ -35,6 +38,11 @@ struct LibraryCommands: Commands {
             }
             .keyboardShortcut("f", modifiers: [])
             .disabled(model.session == nil || model.session?.isEditingText == true)
+            Button(model.session?.isComparing == true ? "Hide Before/After" : "Show Before/After") {
+                model.session?.isComparing.toggle()
+            }
+            .keyboardShortcut("y", modifiers: [])
+            .disabled(!(model.session?.canCompare ?? false) || model.session?.isEditingText == true)
             Divider()
             Button("Larger Thumbnails") {
                 model.growLibraryThumbnails()

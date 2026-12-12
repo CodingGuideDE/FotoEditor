@@ -6,9 +6,11 @@ import Testing
 struct BuiltInPresetTests {
     @Test func enoughPresetsInEveryCollection() {
         #expect(BuiltInPresets.all.count >= 20)
-        for collection in PresetCollection.allCases {
+        // "My Presets" holds only the user's own presets.
+        for collection in PresetCollection.allCases where collection != .user {
             #expect(!BuiltInPresets.presets(in: collection).isEmpty)
         }
+        #expect(BuiltInPresets.presets(in: .user).isEmpty)
     }
 
     @Test func idsAreUniqueAndTitlesSet() {

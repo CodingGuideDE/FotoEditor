@@ -19,6 +19,13 @@ public final class PhotoAsset {
     /// SwiftData migrates existing catalogs automatically. Read and write it through
     /// `PhotoLibrary.recipe(for:)` and `PhotoLibrary.saveRecipe(_:for:)`.
     public internal(set) var recipeData: Data?
+    /// All edit versions of the photo (`EditVersionCoder`), `nil` while it has only one. The
+    /// active version's edit is `recipeData`. Read and write through `PhotoLibrary.versions(for:)`
+    /// and `PhotoLibrary.saveVersions(_:for:)`. Optional so that SwiftData migrates existing
+    /// catalogs automatically (ADR-009).
+    public internal(set) var versionsData: Data?
+    /// Number of versions when there are several (library badge), otherwise `nil`.
+    public internal(set) var versionCount: Int?
 
     /// `true` when the photo has a non-neutral edit.
     public var isEdited: Bool { recipeData != nil }

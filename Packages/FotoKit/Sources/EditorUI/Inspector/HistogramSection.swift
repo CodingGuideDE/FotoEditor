@@ -1,8 +1,8 @@
 import DesignSystem
 import SwiftUI
 
-/// Histogram at the bottom of the inspector (DESIGN_GUIDELINES.md §2.1): stays visible while
-/// the panel above scrolls and can be collapsed with its header.
+/// Histogram at the top of the inspector (DESIGN_GUIDELINES.md §2.1): stays visible while
+/// the panel below scrolls and can be collapsed with its header.
 struct HistogramSection: View {
     @Bindable var session: EditorSession
 

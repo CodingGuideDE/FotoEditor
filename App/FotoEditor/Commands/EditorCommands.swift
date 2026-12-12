@@ -25,6 +25,13 @@ struct EditorCommands: Commands {
             }
             .keyboardShortcut("r", modifiers: [.command, .shift])
             .disabled(session == nil)
+
+            // Edit versions (toolbar "Versions"): a copy of the current edit to try something else.
+            Button("New Version") {
+                session?.addVersion(fromOriginal: false)
+            }
+            .keyboardShortcut("d", modifiers: .command)
+            .disabled(session == nil)
         }
 
         CommandGroup(after: .toolbar) {
@@ -71,6 +78,25 @@ struct EditorCommands: Commands {
                 .keyboardShortcut(KeyEquivalent(tool.shortcut), modifiers: [])
             }
             .disabled(session == nil || isTyping)
+            Divider()
+            Button("Rotate Left") {
+                session?.rotate(clockwise: false)
+            }
+            .keyboardShortcut("[", modifiers: [.command])
+            .disabled(session?.source == nil)
+            Button("Rotate Right") {
+                session?.rotate(clockwise: true)
+            }
+            .keyboardShortcut("]", modifiers: [.command])
+            .disabled(session?.source == nil)
+            Button("Flip Horizontal") {
+                session?.flipHorizontally()
+            }
+            .disabled(session?.source == nil)
+            Button("Flip Vertical") {
+                session?.flipVertically()
+            }
+            .disabled(session?.source == nil)
             Divider()
             Button("Apply Crop") {
                 session?.applyCrop()

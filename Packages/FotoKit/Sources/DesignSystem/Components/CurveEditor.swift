@@ -67,7 +67,11 @@ public struct CurveEditor: View {
                 }
             )
         }
-        .aspectRatio(1, contentMode: .fit)
+        // Fixed height, not `aspectRatio(1)`: in the scrolling inspector a height that follows the
+        // width lets a classic scroll bar show and hide endlessly (layout loop crash). See
+        // DS.Size.presetThumbnailHeight.
+        .frame(maxWidth: .infinity)
+        .frame(height: DS.Size.curveEditorHeight)
         .background(Color.curveBackground, in: RoundedRectangle(cornerRadius: DS.Radius.small))
         .clipShape(RoundedRectangle(cornerRadius: DS.Radius.small))
         .accessibilityElement()

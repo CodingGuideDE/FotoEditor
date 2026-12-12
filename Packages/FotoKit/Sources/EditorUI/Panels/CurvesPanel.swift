@@ -15,14 +15,6 @@ struct CurvesPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.m) {
-            SectionHeader(
-                title,
-                isModified: !session.adjustments.isNeutral(.curves),
-                resetLabel: String(localized: "Reset \(title)", bundle: .module)
-            ) {
-                session.reset(.curves, actionName: String(localized: "Reset \(title)", bundle: .module))
-            }
-
             LazyVGrid(columns: toneColumns, spacing: DS.Spacing.s) {
                 ForEach(CurveChannel.toneChannels, id: \.self) { chip(for: $0) }
             }

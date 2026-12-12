@@ -54,6 +54,7 @@ public enum RecipeCoder {
         if version < 14 { data = try migrateToV14(data) }
         if version < 15 { data = try migrateToV15(data) }
         if version < 16 { data = try migrateToV16(data) }
+        if version < 17 { data = try migrateToV17(data) }
         return try decoder.decode(EditRecipe.self, from: data)
     }
 
@@ -314,6 +315,26 @@ public enum RecipeCoder {
             }
         }
         object["schemaVersion"] = 16
+        return try JSONSerialization.data(withJSONObject: object)
+    }
+
+    /// v17 adds quarter turns, flips and perspective to `geometry`. Older recipes had none, so
+    /// the neutral values are inserted.
+    static func migrateToV17(_ data: Data) throws -> Data {
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+            var geometry = object["geometry"] as? [String: Any]
+        else {
+            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Recipe has no geometry object"))
+        }
+        let defaults: [String: Any] = [
+            "quarterTurns": 0, "flipHorizontal": false, "flipVertical": false, "perspectiveVertical": 0.0,
+            "perspectiveHorizontal": 0.0,
+        ]
+        for (key, value) in defaults where geometry[key] == nil {
+            geometry[key] = value
+        }
+        object["geometry"] = geometry
+        object["schemaVersion"] = 17
         return try JSONSerialization.data(withJSONObject: object)
     }
 }

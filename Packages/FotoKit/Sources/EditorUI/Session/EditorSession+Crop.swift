@@ -12,10 +12,10 @@ struct CropZoom {
 /// Crop intents. The crop box itself lives in the recipe (`recipe.geometry`), so undo,
 /// persistence and export all see the same state.
 extension EditorSession {
-    /// Pixel size of the oriented original; the crop math runs in this space so aspect
-    /// ratios are exact.
+    /// Pixel size of the frame (the original turned by quarter turns); the crop math runs in
+    /// this space so aspect ratios are exact.
     var cropImageSize: CGSize {
-        source?.originalPixelSize ?? .zero
+        recipe.geometry.frameSize(for: source?.originalPixelSize ?? .zero)
     }
 
     var crop: NormalizedRect { recipe.geometry.crop }
@@ -32,7 +32,8 @@ extension EditorSession {
     /// photo and the cropped result. `nil` without a crop or while showing the original.
     var cropZoom: CropZoom? {
         guard let source, !isShowingOriginal, !recipe.geometry.isNeutral,
-            let rect = RenderPipeline.cropRect(for: crop, in: source.image.extent)
+            let rect = RenderPipeline.cropRect(
+                for: crop, in: RenderPipeline.frameExtent(for: source.image.extent, geometry: recipe.geometry))
         else { return nil }
         return CropZoom(
             image: pipeline.apply(recipe, to: source.image, includeCrop: false, renderScale: renderScale),
@@ -80,6 +81,51 @@ extension EditorSession {
     func endStraighten() {
         isStraightening = false
         endInteraction(actionName: String(localized: "Straighten", bundle: .module))
+    }
+
+    // MARK: Turn, mirror, perspective
+
+    /// Turns the photo by 90° with its crop, as one undo step. Available in every tool.
+    public func rotate(clockwise: Bool) {
+        changeOrientation(
+            recipe.geometry.rotated(clockwise: clockwise),
+            actionName: clockwise
+                ? String(localized: "Rotate Right", bundle: .module) : String(localized: "Rotate Left", bundle: .module)
+        )
+    }
+
+    public func flipHorizontally() {
+        changeOrientation(
+            recipe.geometry.flippedHorizontally(), actionName: String(localized: "Flip Horizontal", bundle: .module))
+    }
+
+    public func flipVertically() {
+        changeOrientation(
+            recipe.geometry.flippedVertically(), actionName: String(localized: "Flip Vertical", bundle: .module))
+    }
+
+    private func changeOrientation(_ geometry: GeometryAdjustments, actionName: String) {
+        guard source != nil else { return }
+        let before = recipe
+        isShowingOriginal = false
+        recipe.geometry = geometry
+        // The box before straightening refers to the old frame.
+        cropBeforeStraighten = nil
+        registerUndo(restoring: before, actionName: actionName)
+    }
+
+    var perspectiveVertical: Double { recipe.geometry.perspectiveVertical }
+    var perspectiveHorizontal: Double { recipe.geometry.perspectiveHorizontal }
+
+    /// Live update of a perspective slider. The correction only widens edges, so the crop
+    /// stays valid (no empty corners). Undo is recorded by `endInteraction(actionName:)`.
+    func setPerspective(vertical: Double? = nil, horizontal: Double? = nil) {
+        let range = GeometryAdjustments.perspectiveRange
+        isShowingOriginal = false
+        if let vertical { recipe.geometry.perspectiveVertical = min(max(vertical, range.lowerBound), range.upperBound) }
+        if let horizontal {
+            recipe.geometry.perspectiveHorizontal = min(max(horizontal, range.lowerBound), range.upperBound)
+        }
     }
 
     /// Switches the format. The box is refitted to the largest rect of the new format,

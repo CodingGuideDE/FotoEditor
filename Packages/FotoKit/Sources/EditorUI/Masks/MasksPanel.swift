@@ -8,18 +8,8 @@ import SwiftUI
 struct MasksPanel: View {
     @Bindable var session: EditorSession
 
-    private var title: String { EditorTool.masks.title }
-
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.m) {
-            SectionHeader(
-                title,
-                isModified: !session.recipe.masks.isEmpty,
-                resetLabel: String(localized: "Remove All Masks", bundle: .module)
-            ) {
-                session.removeAllMasks(actionName: String(localized: "Remove All Masks", bundle: .module))
-            }
-
             addMenu
 
             if session.recipe.masks.isEmpty {
@@ -37,6 +27,10 @@ struct MasksPanel: View {
                 Divider().padding(.vertical, DS.Spacing.xs)
                 LocalAdjustmentSliders(session: session, mask: mask)
             }
+        }
+        // Vision runs before the first subject mask is added, so it appears without waiting.
+        .task(id: session.source.map { ObjectIdentifier($0.image) }) {
+            session.prewarmMaskDetection()
         }
     }
 

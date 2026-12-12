@@ -15,12 +15,12 @@ struct RadialGradientHandles: View {
     // Geometry in view points. The x axis of the ellipse points right at 0°; rotation is
     // clockwise on screen (y down), matching MaskRenderer.
     private var center: CGPoint { mapping.viewPoint(gradient.center) }
-    private var radiusX: CGFloat { gradient.radiusX * mapping.imageRect.width }
-    private var radiusY: CGFloat { gradient.radiusY * mapping.imageRect.height }
-    /// On screen the ellipse turns with the straightened photo.
-    private var angle: CGFloat { (gradient.rotationDegrees + mapping.straightenDegrees) * .pi / 180 }
-    private var axisX: CGVector { CGVector(dx: cos(angle), dy: sin(angle)) }
-    private var axisY: CGVector { CGVector(dx: -sin(angle), dy: cos(angle)) }
+    private var radiusX: CGFloat { gradient.radiusX * mapping.photoSize.width }
+    private var radiusY: CGFloat { gradient.radiusY * mapping.photoSize.height }
+    /// The ellipse's angle on the photo; on screen its axes turn and mirror with the photo.
+    private var angle: CGFloat { gradient.rotationDegrees * .pi / 180 }
+    private var axisX: CGVector { mapping.screenDirection(ofPhoto: CGVector(dx: cos(angle), dy: sin(angle))) }
+    private var axisY: CGVector { mapping.screenDirection(ofPhoto: CGVector(dx: -sin(angle), dy: cos(angle))) }
 
     private func point(along axis: CGVector, _ distance: CGFloat) -> CGPoint {
         CGPoint(x: center.x + axis.dx * distance, y: center.y + axis.dy * distance)
@@ -49,12 +49,12 @@ struct RadialGradientHandles: View {
                 MaskHandle(
                     position: point(along: axisX, side * radiusX),
                     accessibilityLabel: String(localized: "Gradient width", bundle: .module),
-                    onDrag: { resize(\.radiusX, axis: axisX, extent: mapping.imageRect.width, to: $0.location) },
+                    onDrag: { resize(\.radiusX, axis: axisX, extent: mapping.photoSize.width, to: $0.location) },
                     onEnd: finish)
                 MaskHandle(
                     position: point(along: axisY, side * radiusY),
                     accessibilityLabel: String(localized: "Gradient height", bundle: .module),
-                    onDrag: { resize(\.radiusY, axis: axisY, extent: mapping.imageRect.height, to: $0.location) },
+                    onDrag: { resize(\.radiusY, axis: axisY, extent: mapping.photoSize.height, to: $0.location) },
                     onEnd: finish)
             }
             MaskHandle(
@@ -72,9 +72,9 @@ struct RadialGradientHandles: View {
             ellipseIn: CGRect(
                 x: -radiusX * scale, y: -radiusY * scale, width: 2 * radiusX * scale, height: 2 * radiusY * scale)
         )
+        // Unit circle axes → the ellipse's screen axes (handles mirroring as well as turning).
         .applying(
-            CGAffineTransform(rotationAngle: angle).concatenating(
-                CGAffineTransform(translationX: center.x, y: center.y)))
+            CGAffineTransform(a: axisX.dx, b: axisX.dy, c: axisY.dx, d: axisY.dy, tx: center.x, ty: center.y))
     }
 
     // MARK: Gestures
@@ -99,10 +99,12 @@ struct RadialGradientHandles: View {
         update { $0[keyPath: keyPath] = max(projected / extent, minimum) }
     }
 
-    /// The rotation handle sits above the ellipse (−y axis), so its angle is 90° behind the x axis.
+    /// The rotation handle sits on the ellipse's −y axis: the pointer direction, taken back onto
+    /// the photo, is −axisY = (sin θ, −cos θ).
     private func rotate(to location: CGPoint) {
         begin()
-        var degrees = atan2(location.y - center.y, location.x - center.x) * 180 / .pi + 90 - mapping.straightenDegrees
+        let handle = mapping.photoDirection(ofScreen: CGVector(dx: location.x - center.x, dy: location.y - center.y))
+        var degrees = atan2(handle.dx, -handle.dy) * 180 / .pi
         degrees = (degrees + 180).truncatingRemainder(dividingBy: 360)
         if degrees < 0 { degrees += 360 }
         degrees -= 180

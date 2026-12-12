@@ -23,10 +23,11 @@ public struct EditorView<Filmstrip: View>: View {
     @State private var compareKeyMonitor: Any?
     /// Counts pointer movements over the canvas; the zoom capsule hides 2 s after the last one.
     @State private var canvasActivity = 0
+    /// Position of the before/after line, 0…1 of the canvas width.
+    @State private var compareSplit = DS.Motion.compareDefaultSplit
     /// Capture data below the file name ("Canon EOS R5 · 35 mm · ƒ/2.8 …"); empty if unknown.
     @State private var photoInfo = ""
     @AppStorage(EditorLayout.showsFilmstripKey) private var showsFilmstrip = true
-    @FocusedValue(\.usesArrowKeys) private var usesArrowKeys
 
     public init(session: EditorSession, onClose: @escaping () -> Void, @ViewBuilder filmstrip: () -> Filmstrip) {
         self.session = session
@@ -52,9 +53,6 @@ public struct EditorView<Filmstrip: View>: View {
         .navigationTitle(session.fileName)
         .navigationSubtitle(photoInfo)
         .task(id: session.url) { photoInfo = await Self.photoInfo(of: session.url) }
-        .onChange(of: usesArrowKeys ?? false, initial: true) { _, focused in
-            session.isArrowKeyControlFocused = focused
-        }
         .toolbar { toolbarContent }
         .focusedSceneValue(session)
         // Keyed by the session, not its URL: opening the same photo again (e.g. a double click
@@ -91,6 +89,10 @@ public struct EditorView<Filmstrip: View>: View {
                 viewport: session.canZoom ? session.viewport : .fit,
                 interaction: canvasInteraction,
                 onFirstImagePresented: { [session] in session.photoWasPresented() })
+            if let before = session.compareImage {
+                CompareBeforeLayer(
+                    image: before, viewport: session.canZoom ? session.viewport : .fit, split: compareSplit)
+            }
             if session.isCropping, !session.isShowingOriginal, let source = session.source {
                 CropOverlay(session: session, displayedImageSize: source.image.extent.size)
                     .transition(cropOverlayTransition)
@@ -128,6 +130,12 @@ public struct EditorView<Filmstrip: View>: View {
             guard !(isPressing && session.selectedTool == .masks && session.selectedMask != nil) else { return }
             session.isShowingOriginal = isPressing
         }
+        // Above the canvas layers, so the line can be dragged in every tool.
+        .overlay {
+            if session.compareImage != nil {
+                CompareSplitHandle(split: $compareSplit)
+            }
+        }
         .overlay(alignment: .top) {
             if session.isPickingWhiteBalance {
                 canvasHint(
@@ -152,6 +160,7 @@ public struct EditorView<Filmstrip: View>: View {
         }
         .animation(DS.Motion.standard, value: session.targetMaskID)
         .animation(DS.Motion.standard, value: session.isShowingOriginal)
+        .animation(DS.Motion.standard, value: session.compareImage != nil)
         .animation(DS.Motion.standard, value: session.isPickingFromCanvas)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onContinuousHover { _ in canvasActivity &+= 1 }
@@ -265,10 +274,12 @@ public struct EditorView<Filmstrip: View>: View {
             .disabled(!(undoManager?.canRedo ?? false))
             .help(String(localized: "Redo", bundle: .module))
 
-            Toggle(isOn: $session.isShowingOriginal) {
-                Label(String(localized: "Show Original", bundle: .module), systemImage: "square.split.2x1")
+            // Split view with a draggable line; holding \ still shows the whole original.
+            Toggle(isOn: $session.isComparing) {
+                Label(String(localized: "Before/After", bundle: .module), systemImage: "square.split.2x1")
             }
-            .help(String(localized: "Show Original (hold \\)", bundle: .module))
+            .disabled(!session.canCompare)
+            .help(String(localized: "Before/After (Y) · hold \\ for the original", bundle: .module))
 
             if Filmstrip.self != EmptyView.self {
                 Toggle(isOn: $showsFilmstrip) {
@@ -276,6 +287,9 @@ public struct EditorView<Filmstrip: View>: View {
                 }
                 .help(String(localized: "Show or Hide Filmstrip (F)", bundle: .module))
             }
+        }
+        ToolbarItem(placement: .primaryAction) {
+            VersionsButton(session: session)
         }
         ToolbarSpacer(.fixed, placement: .primaryAction)
         // The one primary action of the screen (DESIGN_GUIDELINES.md §2.1).

@@ -12,8 +12,7 @@ struct MaskCanvasOverlay: View {
     var body: some View {
         GeometryReader { proxy in
             if let mapping = CanvasMapping(
-                imageSize: imageSize, crop: session.recipe.geometry.crop,
-                straighten: session.recipe.geometry.straighten, viewport: session.viewport,
+                imageSize: imageSize, geometry: session.recipe.geometry, viewport: session.viewport,
                 viewSize: proxy.size),
                 let mask = session.selectedMask, let component = mask.components.first
             {

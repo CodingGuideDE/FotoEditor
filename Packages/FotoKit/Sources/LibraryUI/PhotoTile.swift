@@ -162,6 +162,10 @@ struct PhotoTile: View {
             if asset.isEdited {
                 badge(Image(systemName: "slider.horizontal.3"))
             }
+            if let count = asset.versionCount, count > 1 {
+                badge(Label("\(count)", systemImage: "square.stack").labelStyle(.titleAndIcon))
+                    .help(String(localized: "\(count) versions", bundle: .module))
+            }
             if asset.isRAW {
                 badge(Text(verbatim: "RAW"))
             }
@@ -199,6 +203,9 @@ struct PhotoTile: View {
     private var accessibilityValue: String {
         var parts: [String] = []
         if asset.isEdited { parts.append(String(localized: "Edited", bundle: .module)) }
+        if let count = asset.versionCount, count > 1 {
+            parts.append(String(localized: "\(count) versions", bundle: .module))
+        }
         if asset.isRAW { parts.append("RAW") }
         return parts.joined(separator: ", ")
     }

@@ -25,6 +25,14 @@ public enum DS {
         /// Wide enough for the widest panel rows (e.g. the color wheel selector) with
         /// `Spacing.inspectorInset` on both sides.
         public static let inspectorWidth: CGFloat = 340
+        /// Height of a preset thumbnail in the two-column presets grid: square when no scroll bar
+        /// takes width. Fixed instead of following the column width: with classic scroll bars (a
+        /// mouse connected), a width-dependent height made the scroll bar appear and disappear
+        /// endlessly, and AppKit crashed with a layout loop.
+        public static let presetThumbnailHeight: CGFloat = (inspectorWidth - 2 * Spacing.inspectorInset - Spacing.s) / 2
+        /// Height of the curve editor: square at the inspector's full content width. Fixed for the
+        /// same reason as `presetThumbnailHeight`.
+        public static let curveEditorHeight: CGFloat = inspectorWidth - 2 * Spacing.inspectorInset
         public static let toolTabHitArea: CGFloat = 28
         public static let sliderTrackHeight: CGFloat = 2
         public static let sliderKnob: CGFloat = 12
@@ -73,6 +81,8 @@ public enum DS {
         public static let histogramHeight: CGFloat = 60
         /// Side of the clipping triangles in the histogram's top corners.
         public static let clippingIndicator: CGFloat = 9
+        /// Sheet that saves an own preset (name and groups).
+        public static let savePresetSheetWidth: CGFloat = 320
     }
 
     public enum Motion {

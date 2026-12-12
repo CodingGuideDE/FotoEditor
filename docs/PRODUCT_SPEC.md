@@ -109,7 +109,7 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 ## 8. Presets
 
 - **Mitgelieferte Presets** in Sammlungen, z. B. „Natürlich“, „Film“, „Kinolook“, „Kreativ“, „Schwarzweiß“, „Warm“, „Kühl“. Neben dezenten Grundlagen gibt es markante Looks (Teal & Orange, Bleach Bypass, Crossentwicklung, Noir …).
-- **Eigene Presets** entstehen aus der aktuellen Bearbeitung. Beim Speichern wählt man aus, welche Gruppen enthalten sind: Licht, Farbe, HSL, Kurven, Effekte. Geometrie und Masken sind standardmäßig nicht enthalten.
+- **Eigene Presets** entstehen aus der aktuellen Bearbeitung. Beim Speichern wählt man aus, welche Gruppen enthalten sind: Licht, Farbe, HSL, Color Grading, Kurven, Details, Effekte (vorausgewählt alle außer Details). Geometrie und Masken sind nie enthalten, ebenso gepickte HSL-Farbbereiche und Farbkurven. Eigene Presets erscheinen in der Sammlung „Eigene“ und lassen sich wie mitgelieferte abstufen und entfernen (umgesetzt 2026-12-10).
 - **Intensität 0–150 %** interpoliert zwischen dem Zustand vor dem Preset und dem Preset (über 100 % wird extrapoliert und begrenzt).
 - **Live-Thumbnails** der Presets werden mit dem aktuellen Foto gerendert, in niedriger Auflösung und gecacht.
 - **LUTs** im Format `.cube` (1D und 3D, bis 64³) lassen sich als Preset-Baustein importieren (P1).
@@ -125,7 +125,7 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 | Zoom & Pan | Einpassen (`⌘0`), 100 % (`⌘1`), Pinch, Scrollrad mit `⌘`, Leertaste + Ziehen, Doppelklick wechselt zwischen Einpassen und 100 % | P0 |
 | Histogramm | RGB und Luminanz live, Clipping-Warnung für Lichter und Tiefen (Taste `J`) | P0 |
 | Bearbeitung kopieren/einfügen | `⇧⌘C` / `⇧⌘V`, selektiv nach Gruppen. Auch auf Mehrfachauswahl anwendbar. | P1 |
-| Versionen/Snapshots | Benannte Zwischenstände pro Foto | P2 |
+| Versionen | Mehrere benannte Bearbeitungen pro Foto, eine aktiv (ADR-009). Toolbar-Symbol „Versionen“ (Popover: wechseln, „Neue Version aus aktueller Bearbeitung“ `⌘D`, „Neue Version vom Original“, Umbenennen, Löschen mit Rückfrage, die letzte bleibt). Die Bibliothek zeigt die aktive Version und ein Zeichen mit der Anzahl. Umgesetzt 2026-12-09; Export aller Versionen und Vergleich folgen. | P1 |
 | Auto-Verbesserung | Automatische Belichtung und Weißabgleich, als Startpunkt änderbar | P1 |
 | Metadaten-Info | EXIF-Panel: Kamera, Objektiv, Blende, Zeit, ISO, Datum, Ort | P1 |
 | Bewertung/Flag | Sterne 0–5 und Favorit in Bibliothek und Editor | P1 |

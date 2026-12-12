@@ -11,14 +11,6 @@ struct HSLPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.m) {
-            SectionHeader(
-                title,
-                isModified: !session.adjustments.isNeutral(.hsl),
-                resetLabel: String(localized: "Reset \(title)", bundle: .module)
-            ) {
-                session.reset(.hsl, actionName: String(localized: "Reset \(title)", bundle: .module))
-            }
-
             HSLBandPicker(items: bandItems, selection: selection)
             pickedColorsRow
 

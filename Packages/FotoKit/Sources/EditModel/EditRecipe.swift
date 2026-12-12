@@ -16,8 +16,9 @@ public struct EditRecipe: Codable, Sendable, Hashable {
     /// 13 = more colors in masks (`vibrance`, `colorHue`, `colorAmount` in mask adjustments);
     /// 14 = feather of object masks (`ObjectMask.feather`);
     /// 15 = grain and fade (`effects`), per-channel base curves of the applied preset (`look.baseCurves`);
-    /// 16 = masks hold every adjustment group except geometry (`LocalAdjustments` groups).
-    public static let currentSchemaVersion = 16
+    /// 16 = masks hold every adjustment group except geometry (`LocalAdjustments` groups);
+    /// 17 = quarter turns, flips and perspective (`geometry`).
+    public static let currentSchemaVersion = 17
 
     public var schemaVersion: Int = EditRecipe.currentSchemaVersion
     /// Added in schema 2.

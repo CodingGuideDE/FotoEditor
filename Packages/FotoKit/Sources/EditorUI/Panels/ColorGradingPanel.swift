@@ -8,18 +8,8 @@ struct ColorGradingPanel: View {
     @Bindable var session: EditorSession
     @State private var selectedWheel: ColorWheelID = .midtones
 
-    private var title: String { EditorTool.colorGrading.title }
-
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.m) {
-            SectionHeader(
-                title,
-                isModified: !session.adjustments.isNeutral(.colorGrading),
-                resetLabel: String(localized: "Reset \(title)", bundle: .module)
-            ) {
-                session.reset(.colorGrading, actionName: String(localized: "Reset \(title)", bundle: .module))
-            }
-
             wheelSelector
 
             wheel(selectedWheel)

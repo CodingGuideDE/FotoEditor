@@ -46,7 +46,7 @@ struct LinearGradientHandles: View {
         let dx = end.x - start.x
         let dy = end.y - start.y
         let length = max(hypot(dx, dy), 0.001)
-        let reach = hypot(mapping.imageRect.width, mapping.imageRect.height)
+        let reach = hypot(mapping.frameRect.width, mapping.frameRect.height)
         let direction = CGVector(dx: -dy / length * reach, dy: dx / length * reach)
         var path = Path()
         path.move(to: CGPoint(x: point.x - direction.dx, y: point.y - direction.dy))

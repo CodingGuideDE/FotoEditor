@@ -162,6 +162,31 @@ public final class PhotoLibrary {
         try context.save()
     }
 
+    /// All edit versions of `asset`. The active one always holds the saved edit (`recipe(for:)`),
+    /// so a photo without stored versions has exactly one.
+    public func versions(for asset: PhotoAsset) throws -> EditVersionSet {
+        let recipe = try recipe(for: asset)
+        guard let data = asset.versionsData else { return EditVersionSet(recipe: recipe) }
+        var set = try EditVersionCoder.decode(data)
+        set.updateActive(recipe)
+        return set
+    }
+
+    /// Stores the versions of `asset`: the active edit as its recipe (thumbnails, "Edited"),
+    /// all versions only when there are several. The original file is never touched.
+    public func saveVersions(_ set: EditVersionSet, for asset: PhotoAsset) throws {
+        let recipe = set.active.recipe
+        let recipeData = recipe.isNeutral ? nil : try RecipeCoder.encode(recipe)
+        let versionsData = set.hasSeveral ? try EditVersionCoder.encode(set) : nil
+        let count = set.hasSeveral ? set.versions.count : nil
+        guard recipeData != asset.recipeData || versionsData != asset.versionsData || count != asset.versionCount
+        else { return }
+        asset.recipeData = recipeData
+        asset.versionsData = versionsData
+        asset.versionCount = count
+        try context.save()
+    }
+
     // MARK: Removing
 
     /// Removes `assets` from the catalog, including their edits. The original files are never

@@ -50,7 +50,14 @@ public struct AdjustmentSlider: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.s) {
-            HStack {
+            HStack(spacing: DS.Spacing.xs) {
+                // Marks a changed value at a glance, also in long panels (DESIGN_GUIDELINES.md §4.1).
+                Circle()
+                    .fill(Color.modifiedIndicator)
+                    .frame(width: DS.Size.sliderModifiedDot, height: DS.Size.sliderModifiedDot)
+                    .opacity(isModified ? 1 : 0)
+                    .animation(DS.Motion.standard, value: isModified)
+                    .accessibilityHidden(true)
                 Text(title)
                     .font(.controlLabel)
                     .foregroundStyle(isModified ? Color.textPrimary : Color.textSecondary)
@@ -106,6 +113,9 @@ public struct AdjustmentSlider: View {
                     .fill(Color.sliderKnob)
                     .shadow(color: .black.opacity(0.4), radius: 1.5, y: 0.5)
                     .frame(width: DS.Size.sliderKnob, height: DS.Size.sliderKnob)
+                    // Grows while dragged, so the hand sees it has the knob.
+                    .scaleEffect(dragStartValue == nil ? 1 : DS.Motion.sliderKnobDragScale)
+                    .animation(DS.Motion.standard, value: dragStartValue == nil)
                     .offset(x: valueX - DS.Size.sliderKnob / 2)
             }
             .frame(maxHeight: .infinity)

@@ -58,6 +58,8 @@ public enum PresetCollection: String, CaseIterable, Sendable, Hashable, Identifi
     case blackAndWhite
     case warm
     case cool
+    /// The user's own presets (`UserPreset`), saved from their edits. Listed last.
+    case user
 
     public var id: String { rawValue }
 
@@ -70,6 +72,7 @@ public enum PresetCollection: String, CaseIterable, Sendable, Hashable, Identifi
         case .blackAndWhite: String(localized: "Black & White", bundle: .module)
         case .warm: String(localized: "Warm", bundle: .module)
         case .cool: String(localized: "Cool", bundle: .module)
+        case .user: String(localized: "My Presets", bundle: .module)
         }
     }
 }

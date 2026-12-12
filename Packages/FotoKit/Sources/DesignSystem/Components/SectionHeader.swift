@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Uppercase section title with a reset button that appears when the section is modified.
+/// Uppercase section title with a labelled reset button ("Reset Light") that appears when the
+/// section is modified.
 public struct SectionHeader: View {
     private let title: String
     private let isModified: Bool
@@ -21,16 +22,18 @@ public struct SectionHeader: View {
                 .tracking(0.5)
                 .foregroundStyle(Color.textSecondary)
             Spacer()
+            // A labelled button: a bare arrow icon wasn't recognised as "reset".
             Button(action: onReset) {
-                Image(systemName: "arrow.counterclockwise")
-                    .font(.system(size: 11, weight: .semibold))
+                Label(resetLabel, systemImage: "arrow.counterclockwise")
+                    .font(.sectionResetLabel)
+                    .lineLimit(1)
             }
             .buttonStyle(.plain)
-            .foregroundStyle(Color.textSecondary)
+            .foregroundStyle(Color.accentColor)
             .opacity(isModified ? 1 : 0)
             .disabled(!isModified)
             .help(resetLabel)
-            .accessibilityLabel(resetLabel)
+            .animation(DS.Motion.standard, value: isModified)
         }
         .frame(minHeight: 20)
     }

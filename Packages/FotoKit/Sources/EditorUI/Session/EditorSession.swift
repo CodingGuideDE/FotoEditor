@@ -14,9 +14,6 @@ import os
 public final class EditorSession {
     public let url: URL
     public var fileName: String { url.lastPathComponent }
-    /// A slider or color wheel has keyboard focus and uses ← / →; switching photos with the
-    /// same keys is off meanwhile (DESIGN_GUIDELINES.md §6). Set by EditorView.
-    public internal(set) var isArrowKeyControlFocused = false
 
     /// Settable within EditorUI so feature intents can live in their own files (EditorSession+Masks).
     public internal(set) var recipe = EditRecipe() {
@@ -52,6 +49,10 @@ public final class EditorSession {
     /// Curve shown in the Curves panel.
     public var curveChannel: CurveChannel = .rgb
     public var isShowingOriginal = false
+    /// Before/after split on the canvas (toolbar, Y): left of the line the photo is shown without
+    /// adjustments (EditorSession+Compare).
+    public var isComparing = false
+    @ObservationIgnored let compareCache = CompareImageCache()
     /// Selected mask, overlay and brush settings of the mask tool.
     public let maskEditing = MaskEditingState()
     /// Live thumbnails of the presets panel; kept while the photo is open (EditorSession+Presets).
@@ -62,6 +63,8 @@ public final class EditorSession {
     public var presetCollection: PresetCollection = .natural
     /// Presents the export sheet (toolbar button, File ▸ Export… ⇧⌘E).
     public var isExportPresented = false
+    /// Presents the sheet that saves the edit as an own preset (presets panel).
+    public var isSavePresetPresented = false
     /// Zoom and pan of the canvas (EditorSession+Zoom).
     public internal(set) var viewport = CanvasViewport.fit
     /// Canvas size in points and the screen's scale, reported by the editor view; zoom
@@ -100,12 +103,24 @@ public final class EditorSession {
     @ObservationIgnored private let logger = Logger(subsystem: "com.fotoeditor.app", category: "EditorUI")
 
     /// TODO(M1): derive from canvas size × backing scale and zoom level.
-    private static let previewMaxPixelSize: CGFloat = 3072
+    public static let previewMaxPixelSize: CGFloat = 3072
 
-    /// - Parameter recipe: The saved edit to continue from (neutral for an unedited photo).
-    public init(url: URL, recipe: EditRecipe = EditRecipe(), renderService: RenderService = RenderService()) {
+    /// The photo's edit versions. The active version's edit is `recipe`, which is newer than
+    /// the copy in the set (EditorSession+Versions, `currentVersions`).
+    public internal(set) var versionSet: EditVersionSet
+    /// The versions popover asks for a new name; single-key shortcuts are off meanwhile.
+    public var renamingVersionID: UUID?
+
+    /// - Parameters:
+    ///   - recipe: The saved edit to continue from (neutral for an unedited photo).
+    ///   - versions: All edit versions; its active one must hold `recipe`. `nil` = one version.
+    public init(
+        url: URL, recipe: EditRecipe = EditRecipe(), versions: EditVersionSet? = nil,
+        renderService: RenderService = RenderService()
+    ) {
         self.url = url
         self.recipe = recipe
+        self.versionSet = versions ?? EditVersionSet(recipe: recipe)
         self.access = SecurityScopedAccess(url: url)
         self.renderService = renderService
     }
@@ -119,6 +134,15 @@ public final class EditorSession {
         onRecipeChange = nil
         undoManager?.removeAllActions(withTarget: self)
         return recipe
+    }
+
+    /// Replaces the edit without undo, e.g. when another version becomes active: undo steps of
+    /// the previous edit must not act on this one.
+    func replaceRecipeStartingFresh(_ newRecipe: EditRecipe) {
+        recipeBeforeInteraction = nil
+        undoManager?.removeAllActions(withTarget: self)
+        isShowingOriginal = false
+        recipe = newRecipe
     }
 
     // MARK: Loading
