@@ -55,6 +55,7 @@ public enum RecipeCoder {
         if version < 15 { data = try migrateToV15(data) }
         if version < 16 { data = try migrateToV16(data) }
         if version < 17 { data = try migrateToV17(data) }
+        if version < 18 { data = try migrateToV18(data) }
         return try decoder.decode(EditRecipe.self, from: data)
     }
 
@@ -335,6 +336,46 @@ public enum RecipeCoder {
         }
         object["geometry"] = geometry
         object["schemaVersion"] = 17
+        return try JSONSerialization.data(withJSONObject: object)
+    }
+
+    /// v18 adds `variance` to every HSL band and picked color range: in the recipe's `hsl` and in
+    /// each mask's `adjustments.hsl` (masks have their own HSL since v16). 0 = no change.
+    static func migrateToV18(_ data: Data) throws -> Data {
+        guard var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Recipe is not a JSON object"))
+        }
+        func withVariance(_ values: Any?) -> Any? {
+            guard var values = values as? [String: Any] else { return values }
+            if values["variance"] == nil { values["variance"] = 0.0 }
+            return values
+        }
+        func migrated(_ hsl: Any?) -> Any? {
+            guard var hsl = hsl as? [String: Any] else { return hsl }
+            for band in HSLBand.allCases {
+                hsl[band.rawValue] = withVariance(hsl[band.rawValue])
+            }
+            if let ranges = hsl["colorRanges"] as? [[String: Any]] {
+                hsl["colorRanges"] = ranges.map { range in
+                    var range = range
+                    range["adjustments"] = withVariance(range["adjustments"])
+                    return range
+                }
+            }
+            return hsl
+        }
+        object["hsl"] = migrated(object["hsl"])
+        if let masks = object["masks"] as? [[String: Any]] {
+            object["masks"] = masks.map { mask in
+                var mask = mask
+                if var adjustments = mask["adjustments"] as? [String: Any] {
+                    adjustments["hsl"] = migrated(adjustments["hsl"])
+                    mask["adjustments"] = adjustments
+                }
+                return mask
+            }
+        }
+        object["schemaVersion"] = 18
         return try JSONSerialization.data(withJSONObject: object)
     }
 }

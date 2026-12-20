@@ -36,4 +36,37 @@ enum HSLKernel {
         }
         return kernel.apply(extent: image.extent, arguments: arguments) ?? image
     }
+
+    /// Compiled once by `KernelLibrary`.
+    static let varianceKernel: CIKernel? = KernelLibrary.generalKernel(named: "fotoHSLVariance")
+
+    /// Colour contrast within the bands and picked ranges (`fotoHSLVariance`): compares each pixel
+    /// with a blurred copy whose radius is relative to the image's long edge.
+    static func applyVariance(_ hsl: ParameterMapping.HSL, to image: CIImage) -> CIImage {
+        guard hsl.hasVariance else { return image }
+        guard let kernel = varianceKernel else {
+            KernelLibrary.logger.fault("fotoHSLVariance kernel unavailable – HSL variance skipped")
+            return image
+        }
+        let extent = image.extent
+        guard !extent.isInfinite, !extent.isEmpty else { return image }
+        let sigma = max(extent.width, extent.height) * ParameterMapping.HSL.varianceRadius
+        let mean = image.clampedToExtent().applyingGaussianBlur(sigma: sigma).cropped(to: extent)
+        let v = hsl.variance
+        var arguments: [Any] = [
+            image, mean, CIVector(x: v[0], y: v[1], z: v[2], w: v[3]), CIVector(x: v[4], y: v[5], z: v[6], w: v[7]),
+        ]
+        for slot in 0..<HSLAdjustments.maximumColorRanges {
+            if slot < hsl.colorRanges.count {
+                let range = hsl.colorRanges[slot]
+                arguments += [
+                    CIVector(x: range.lightness, y: range.chroma, z: range.hue, w: range.hueWidth),
+                    CIVector(x: range.chromaWidth, y: range.lightnessWidth), Float(range.variance),
+                ]
+            } else {
+                arguments += [CIVector(x: 0, y: 0, z: 0, w: 0), CIVector(x: 1, y: 1), Float(0)]
+            }
+        }
+        return kernel.apply(extent: extent, roiCallback: { _, rect in rect }, arguments: arguments) ?? image
+    }
 }

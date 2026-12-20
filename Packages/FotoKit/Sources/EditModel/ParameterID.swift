@@ -17,11 +17,16 @@ public enum AdjustmentGroup: String, CaseIterable, Codable, Sendable {
     case effects
 }
 
-/// Hue, saturation or luminance of an HSL band or a color wheel.
+/// Hue, saturation or luminance of an HSL band or a color wheel; variance only for HSL bands.
 public enum ColorComponent: String, CaseIterable, Codable, Sendable {
     case hue
     case saturation
     case luminance
+    /// Color contrast within the band (HSL only, schema v18).
+    case variance
+
+    /// The components a color wheel has (no variance).
+    public static let wheelComponents: [ColorComponent] = [.hue, .saturation, .luminance]
 }
 
 /// Stable identifier for every user-facing scalar parameter.
@@ -51,6 +56,9 @@ public enum ParameterID: String, CaseIterable, Codable, Sendable {
     case hslBlueHue, hslBlueSaturation, hslBlueLuminance
     case hslPurpleHue, hslPurpleSaturation, hslPurpleLuminance
     case hslMagentaHue, hslMagentaSaturation, hslMagentaLuminance
+    // HSL variance per band (schema v18): color contrast within the band.
+    case hslRedVariance, hslOrangeVariance, hslYellowVariance, hslGreenVariance
+    case hslAquaVariance, hslBlueVariance, hslPurpleVariance, hslMagentaVariance
 
     // Color Grading: wheel × component, then balance and blending
     case gradingShadowsHue, gradingShadowsSaturation, gradingShadowsLuminance

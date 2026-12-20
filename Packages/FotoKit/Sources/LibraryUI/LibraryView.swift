@@ -21,7 +21,7 @@ public struct LibraryView: View {
     private let onRemove: (Set<UUID>) -> Void
 
     @AppStorage("library.collection") private var collection: LibraryCollection = .all
-    @AppStorage("library.sortOrder") private var sortOrder: LibrarySortOrder = .date
+    @AppStorage("library.sortOrder") private var sortOrder: LibrarySortOrder = .importDate
     @AppStorage("library.squareThumbnails") private var isSquare = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -358,7 +358,8 @@ extension LibraryCollection {
 extension LibrarySortOrder {
     var title: String {
         switch self {
-        case .date: String(localized: "Date", bundle: .module)
+        case .importDate: String(localized: "Import Date", bundle: .module)
+        case .date: String(localized: "Capture Date", bundle: .module)
         case .name: String(localized: "Name", bundle: .module)
         }
     }

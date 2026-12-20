@@ -62,6 +62,7 @@ public struct ParameterDescriptor: Sendable, Identifiable, Hashable {
             case .hue: String(localized: "Hue", bundle: .module)
             case .saturation: String(localized: "Saturation", bundle: .module)
             case .luminance, nil: String(localized: "Luminance", bundle: .module)
+            case .variance: String(localized: "Variance", bundle: .module)
             }
         }
     }
@@ -141,7 +142,7 @@ extension ParameterDescriptor {
                 case .hue: ParameterDescriptor(id: id, range: 0...360, step: 1, neutral: 0, format: .degrees)
                 case .saturation:
                     ParameterDescriptor(id: id, range: 0...100, step: 1, neutral: 0, format: .unsignedInteger)
-                case .luminance: standard(id)
+                case .luminance, .variance: standard(id)
                 }
             } else {
                 // HSL hue, saturation and luminance per band.

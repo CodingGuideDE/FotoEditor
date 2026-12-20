@@ -31,6 +31,18 @@ import Testing
         #expect(sections.first?.day == calendar.startOfDay(for: date(5)))
     }
 
+    /// Newest import first, one group per import day; within an import in capture order.
+    @Test func importDateOrderGroupsByImportDay() {
+        let old = asset("old.jpg", captured: date(20), imported: date(2, 9))
+        let first = asset("first.jpg", captured: date(1, 8), imported: date(9, 14))
+        let second = asset("second.jpg", captured: date(1, 9), imported: date(9, 14))
+        let noExif = asset("plain.png", captured: nil, imported: date(9, 14))
+        let sections = LibraryArrangement.sections(
+            of: [old, second, noExif, first], sortedBy: .importDate, calendar: calendar)
+        #expect(sections.map { $0.assets.map(\.fileName) } == [["first.jpg", "second.jpg", "plain.png"], ["old.jpg"]])
+        #expect(sections.first?.day == calendar.startOfDay(for: date(9)))
+    }
+
     @Test func missingCaptureDateFallsBackToImportDate() {
         let withExif = asset("exif.jpg", captured: date(1), imported: date(8))
         let withoutExif = asset("plain.png", captured: nil, imported: date(7))

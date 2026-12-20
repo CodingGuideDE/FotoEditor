@@ -50,12 +50,24 @@ public enum ParameterMapping {
         public var saturation: [Double]
         /// Relative lightness change, −1…+1.
         public var luminance: [Double]
+        /// Color contrast within the band, −1 (uniform) … +1 (twice the local differences).
+        public var variance: [Double] = Array(repeating: 0, count: 8)
         /// Picked color ranges, at most `HSLAdjustments.maximumColorRanges`.
         public var colorRanges: [ColorRange] = []
 
+        /// No hue, saturation or luminance change (variance runs in its own kernel).
         public var isNeutral: Bool {
             (hueShift + saturation + luminance).allSatisfy { $0 == 0 } && colorRanges.allSatisfy(\.isNeutral)
         }
+
+        /// Whether any band or picked color range changes the variance.
+        public var hasVariance: Bool {
+            variance.contains { $0 != 0 } || colorRanges.contains { $0.variance != 0 }
+        }
+
+        /// Radius of the neighbourhood the variance compares a pixel with, relative to the long
+        /// edge of the image: the same on the preview, thumbnails and the export.
+        public static let varianceRadius = 0.008
 
         /// A soft ellipsoid in OKLCh around a picked color. The kernel weights a pixel by its
         /// normalized distance d = |(Δhue / hueWidth, Δchroma / chromaWidth, Δlightness / lightnessWidth)|:
@@ -84,7 +96,9 @@ public enum ParameterMapping {
             public var hueShift: Double
             public var saturation: Double
             public var luminance: Double
+            public var variance: Double = 0
 
+            /// No hue, saturation or luminance change (variance runs in its own kernel).
             public var isNeutral: Bool { hueShift == 0 && saturation == 0 && luminance == 0 }
         }
     }
@@ -125,6 +139,7 @@ public enum ParameterMapping {
             hueShift: bands.map { $0.hue / 100 * HSL.maximumHueShift },
             saturation: bands.map { $0.saturation / 100 },
             luminance: bands.map { $0.luminance / 100 },
+            variance: bands.map { min(max($0.variance, -100), 100) / 100 },
             colorRanges: hsl.colorRanges.prefix(HSLAdjustments.maximumColorRanges).map(colorRange)
         )
     }
@@ -147,7 +162,8 @@ public enum ParameterMapping {
             lightnessWidth: Mapped.baseLightnessWidth * scale,
             hueShift: range.adjustments.hue / 100 * HSL.maximumHueShift,
             saturation: range.adjustments.saturation / 100,
-            luminance: range.adjustments.luminance / 100
+            luminance: range.adjustments.luminance / 100,
+            variance: min(max(range.adjustments.variance, -100), 100) / 100
         )
     }
 

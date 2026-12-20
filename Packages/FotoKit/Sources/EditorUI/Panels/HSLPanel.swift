@@ -3,7 +3,7 @@ import EditModel
 import SwiftUI
 
 /// HSL tool: pick one of eight color ranges, or pick a color from the photo with the pipette,
-/// then adjust its hue, saturation and luminance (PRODUCT_SPEC.md §5, DESIGN_GUIDELINES.md §4.3).
+/// then adjust its hue, saturation, luminance and variance (PRODUCT_SPEC.md §5, DESIGN_GUIDELINES.md §4.3).
 struct HSLPanel: View {
     @Bindable var session: EditorSession
 
@@ -56,6 +56,15 @@ struct HSLPanel: View {
         ParameterSlider(
             parameter: .hsl(band, .luminance), trackStyle: .gradient(Color.hslLuminanceTrack(index)),
             session: session)
+        ParameterSlider(parameter: .hsl(band, .variance), session: session)
+            .help(Self.varianceHelp)
+    }
+
+    /// Tooltip of the variance sliders.
+    private static var varianceHelp: String {
+        String(
+            localized: "Color contrast within this color: more makes its shades differ more, less makes it more even",
+            bundle: .module)
     }
 
     private var bandItems: [HSLBandItem<HSLSelection>] {
@@ -137,17 +146,20 @@ struct HSLPanel: View {
         rangeSlider(range, component: .hue, track: Color.hslHueTrack(hue: hue))
         rangeSlider(range, component: .saturation, track: Color.hslSaturationTrack(hue: hue))
         rangeSlider(range, component: .luminance, track: Color.hslLuminanceTrack(hue: hue))
+        rangeSlider(range, component: .variance, track: nil)
+            .help(Self.varianceHelp)
         sizeSlider(range)
     }
 
     /// Hue, saturation or luminance of a picked range, on the same scale as the band sliders.
-    private func rangeSlider(_ range: HSLColorRange, component: ColorComponent, track: [Color]) -> some View {
+    private func rangeSlider(_ range: HSLColorRange, component: ColorComponent, track: [Color]?) -> some View {
         let descriptor = ParameterDescriptor.descriptor(for: .hsl(.red, component))
         let keyPath: WritableKeyPath<HSLBandValues, Double> =
             switch component {
             case .hue: \.hue
             case .saturation: \.saturation
             case .luminance: \.luminance
+            case .variance: \.variance
             }
         return AdjustmentSlider(
             descriptor.title,
@@ -162,7 +174,7 @@ struct HSLPanel: View {
             in: descriptor.range,
             neutral: descriptor.neutral,
             step: descriptor.step,
-            trackStyle: .gradient(track),
+            trackStyle: track.map { .gradient($0) } ?? .standard,
             format: descriptor.formatted,
             onEditingChanged: interactionHandler(descriptor.title)
         )

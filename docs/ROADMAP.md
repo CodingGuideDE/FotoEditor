@@ -44,7 +44,7 @@ Bereits vorgezogen (2026-11-15): Import-Grundlage in `MediaIO`, also Formaterken
 Ebenfalls vorgezogen (2026-11-15): Startbildschirm = Bibliothek. `PhotoLibrary` (SwiftData-Katalog mit `PhotoAsset`, Security-Scoped Bookmarks, Import von Dateien/Ordnern ohne Duplikate), `ThumbnailCache` (nur im Speicher), `LibraryView` mit quadratischem Thumbnail-Grid und RAW-Badge. Drag & Drop und „Fotos importieren …“ (`⇧⌘I`) importieren nur, ein Klick auf ein Thumbnail öffnet. Sidebar (Alle Fotos, Letzter Import, Bearbeitet), Sortierung nach Datum mit Tagesgruppen oder Name, Größenregler mit `⌘+`/`⌘−`, Seitenverhältnis-Umschalter, Auswahl-Leiste und Öffnen-Zoom sind umgesetzt (2026-12-08). Noch offen: Thumbnail-Cache auf Platte, Favoriten/Alben (brauchen Katalogfelder). Entfernen aus der Bibliothek ist umgesetzt (2026-11-19: Kontextmenü und `⌘⌫`, Auswahl per `⌘`-Klick, nur der Katalogeintrag, Original bleibt). Rezept-Persistenz ist umgesetzt (2026-11-15), inkl. bearbeiteter Thumbnails und „Bearbeitet“-Badge.
 
 - [ ] SwiftData-Katalog, Import von Dateien und Ordnern, Security-Scoped Bookmarks
-- [ ] Thumbnail-Grid mit Cache, Sortierung, Größenregler
+- [ ] Thumbnail-Grid mit Cache, Sortierung, Größenregler (Sortierung 2026-12-12: Importdatum als Standard, gruppiert nach Importtag; Aufnahmedatum; Name)
 - [ ] Sidebar: Mediathek, Zuletzt importiert, Favoriten, Bearbeitet
 - [x] Rezept-Persistenz (debounced) pro Foto
 - [x] Navigation Bibliothek ⇄ Editor, Filmstreifen, Nächstes/Vorheriges Foto
@@ -67,7 +67,7 @@ Erledigt (2026-11-15): Crop mit Seitenverhältnissen (Frei, Original, 1:1, 5:4, 
 - [ ] Import/Export `.fotopreset`, Umbenennen eigener Presets
 - [ ] LUT-Import `.cube`
 - [x] Kurven-Editor und Pipeline-Stufe (2026-11-16: RGB/R/G/B plus Farbkurven Farbton/Farbton, Farbton/Sättigung, Farbton/Luminanz, Luminanz/Sättigung, Schema v7. Offen: Kurven-Presets)
-- [x] HSL-Kernel und Panel (2026-11-16)
+- [x] HSL-Kernel und Panel (2026-11-16); Varianz je Band und gepickter Farbe (2026-12-12, Schema v18)
 - [x] HSL-Pipette: Farbbereiche aus dem Foto wählen (2026-11-16)
 - [x] Weißabgleich-Werkzeuge: Pipette, Presets (Wie Aufnahme, Automatisch, Lichtquellen bei RAW), Kelvin-Anzeige bei RAW (2026-11-24. Offen: echter Kelvin-Bereich 2000–50000 K über `CIRAWFilter`)
 - [x] Color-Grading-Kernel, `ColorWheel`, Panel (2026-11-16)

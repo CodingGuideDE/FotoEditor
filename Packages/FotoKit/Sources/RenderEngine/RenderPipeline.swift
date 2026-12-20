@@ -271,8 +271,8 @@ struct ColorStage: RenderStage {
 struct HSLStage: RenderStage {
     func apply(to image: CIImage, recipe: EditRecipe) -> CIImage {
         let hsl = ParameterMapping.hsl(recipe.hsl)
-        guard !hsl.isNeutral else { return image }
-        return HSLKernel.apply(hsl, to: image)
+        let shifted = hsl.isNeutral ? image : HSLKernel.apply(hsl, to: image)
+        return HSLKernel.applyVariance(hsl, to: shifted)
     }
 }
 

@@ -52,6 +52,7 @@ Tools/test.sh                     # alle Package-Tests
 Tools/test.sh RenderEngineTests   # nur ein Test-Target
 Tools/run.sh [foto.jpg]           # App bauen und starten, optional mit Foto
 Tools/format.sh [--lint]          # swift-format
+Tools/package.sh                  # Release-App als build/FotoEditor.dmg (für die Website, siehe website/README.md)
 ```
 
 - Build-Artefakte liegen in `~/Library/Developer/Xcode/DerivedData/FotoEditor-Tools`, **nicht** im Repo. Der Desktop wird über iCloud synchronisiert, und iCloud-Attribute lassen `codesign` scheitern.

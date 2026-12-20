@@ -809,6 +809,16 @@
         }
       }
     },
+    "Variance" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varianz"
+          }
+        }
+      }
+    },
     "Version %lld" : {
       "localizations" : {
         "de" : {

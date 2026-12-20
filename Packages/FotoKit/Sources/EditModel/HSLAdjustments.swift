@@ -27,11 +27,14 @@ public enum HSLBand: String, CaseIterable, Codable, Sendable, Identifiable {
     }
 }
 
-/// Hue, saturation and luminance shift of one band, each −100…+100.
+/// Hue, saturation and luminance shift of one band, each −100…+100, and its variance.
 public struct HSLBandValues: Codable, Sendable, Hashable {
     public var hue: Double = 0
     public var saturation: Double = 0
     public var luminance: Double = 0
+    /// Color contrast within the band, −100…+100 (schema v18): > 0 makes neighbouring pixels of
+    /// this color differ more in hue, saturation and lightness, < 0 makes the color more uniform.
+    public var variance: Double = 0
 
     public init() {}
 

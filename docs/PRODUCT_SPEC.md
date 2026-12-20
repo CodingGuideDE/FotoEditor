@@ -46,7 +46,7 @@ Die Werkzeugleiste ist das zentrale Bedienelement. Jeder Tab öffnet sein Panel 
 | 2 | **Zuschneiden** | `crop.rotate` | Freistellen, Seitenverhältnisse, Begradigen, Drehen 90°, Spiegeln, Perspektive | P0 (Crop/Rotate), P1 (Perspektive) |
 | 3 | **Licht** | `sun.max` | Belichtung, Kontrast, Lichter, Tiefen, Weiß, Schwarz, Brillanz | P0 |
 | 4 | **Farbe** | `drop` | Weißabgleich (Temperatur/Tönung, Pipette, Presets), Dynamik, Sättigung | P0 |
-| 5 | **HSL** | `paintpalette` | Farbton, Sättigung und Luminanz für 8 Farbbereiche (Rot, Orange, Gelb, Grün, Aqua, Blau, Lila, Magenta); zusätzlich bis zu 4 per Pipette aus dem Foto gewählte Farben mit einstellbarem Bereich um die Farbe | P1 |
+| 5 | **HSL** | `paintpalette` | Farbton, Sättigung, Luminanz und Varianz (Farbkontrast innerhalb der Farbe) für 8 Farbbereiche (Rot, Orange, Gelb, Grün, Aqua, Blau, Lila, Magenta); zusätzlich bis zu 4 per Pipette aus dem Foto gewählte Farben mit einstellbarem Bereich um die Farbe | P1 |
 | 6 | **Color Grading** | `circle.lefthalf.filled` | Farbräder für Tiefen, Mitteltöne und Lichter plus Global, Balance, Überblendung | P1 |
 | 7 | **Kurven** | `chart.xyaxis.line` | Gradationskurven RGB, R, G, B und Farbkurven Farbton/Farbton, Farbton/Sättigung, Farbton/Luminanz, Luminanz/Sättigung mit Punkt-Editor und Kurven-Presets | P1 |
 | 8 | **Details** | `circle.dotted` | Schärfen (Betrag, Radius, Maskieren), Rauschreduzierung (Luminanz, Farbe), Klarheit, Struktur, Dunst entfernen | P1 |
@@ -70,7 +70,7 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 | Farbe | Temperatur | 2000 … 50000 K (RAW) oder −100 … +100 (andere Formate) | „Wie Aufnahme“ |
 | Farbe | Tönung | −150 … +150 | „Wie Aufnahme“ |
 | Farbe | Dynamik, Sättigung | −100 … +100 | 0 |
-| HSL | Farbton / Sättigung / Luminanz je Band | −100 … +100 | 0 |
+| HSL | Farbton / Sättigung / Luminanz / Varianz je Band (und je gepickter Farbe) | −100 … +100 | 0 |
 | Color Grading | Farbton 0…360°, Sättigung 0…100, Luminanz −100…+100 je Rad; Balance −100…+100; Überblendung 0…100 | | 0 / 50 |
 | Kurven | bis zu 16 Punkte pro Kurve, Werte 0…1. Tonkurven: Ausgabe- über Eingabehelligkeit. Farbkurven: y = 0,5 heißt „keine Änderung“; Farbton/Farbton ±60°, Sättigung ×0…×2, Luminanz wie HSL ±100 | | Diagonale bzw. flache Linie |
 | Details | Schärfen 0…150, Radius 0.5…3.0, Maskieren 0…100; Rauschred. Luminanz und Farbe 0…100; Klarheit, Struktur, Dunst −100…+100 | | 0 |
@@ -136,7 +136,7 @@ Alle UI-Werte sind für Nutzer:innen normiert. Das Mapping auf Engine-Werte lieg
 | Funktion | Prio |
 |---|---|
 | Import von Dateien und Ordnern per Open-Panel, Drag & Drop oder „Öffnen mit“. Dateien bleiben an ihrem Ort, die App speichert Bookmarks. | P0 |
-| Thumbnail-Grid mit Größenregler, Sortierung (Datum, Name, Bewertung) | P0 |
+| Thumbnail-Grid mit Größenregler, Sortierung (Importdatum = Standard, gruppiert nach Importtag; Aufnahmedatum; Name; Bewertung) | P0 |
 | Fotos aus der Bibliothek entfernen (einzeln oder Auswahl per `⌘`-Klick, mit Bestätigung). Entfernt nur Katalogeintrag und Bearbeitung, die Originaldatei bleibt (2026-11-19) | P0 |
 | Fotos, deren Original gerade nicht erreichbar ist (z. B. Laufwerk getrennt), werden in der Übersicht ausgeblendet, nicht markiert. Katalogeintrag und Bearbeitung bleiben; sobald das Laufwerk wieder verbunden ist, erscheinen sie wieder (2026-11-24) | P0 |
 | Alben (manuell), Smart-Filter (bearbeitet, Favoriten, Format, Kamera) | P1 |

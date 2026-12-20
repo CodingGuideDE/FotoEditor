@@ -15,15 +15,15 @@ struct ColorToolsModelTests {
             }
         }
         for wheel in ColorWheelID.allCases {
-            for component in ColorComponent.allCases {
+            for component in ColorComponent.wheelComponents {
                 let parameter = ParameterID.grading(wheel, component)
                 #expect(parameter.group == .colorGrading)
                 #expect(parameter.wheelTarget?.wheel == wheel && parameter.wheelTarget?.component == component)
                 seen.insert(parameter)
             }
         }
-        #expect(seen.count == 8 * 3 + 4 * 3)
-        #expect(ParameterID.allCases.filter { $0.group == .hsl }.count == 24)
+        #expect(seen.count == 8 * 4 + 4 * 3)
+        #expect(ParameterID.allCases.filter { $0.group == .hsl }.count == 32)
         #expect(ParameterID.allCases.filter { $0.group == .colorGrading }.count == 14)
     }
 

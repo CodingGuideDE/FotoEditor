@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FotoEditor – Fotobearbeitung für den Mac</title>
+  <meta name="description" content="FotoEditor: native, nicht-destruktive Fotobearbeitung für macOS. RAW, Presets mit Stärkeregler, Masken per Klick, Kurven, Color Grading und Filmkorn.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --bg-raised: #141417;
+      --card: rgba(255, 255, 255, 0.045);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --text: #f5f5f7;
+      --text-secondary: #a1a1a6;
+      --text-tertiary: #6e6e73;
+      --accent: #0a84ff;
+      --accent-hover: #409cff;
+      --radius-l: 22px;
+      --radius-m: 14px;
+      --gutter: 24px;
+      --max: 1120px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 17px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-hover); }
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+    /* Navigation */
+    header {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(11, 11, 13, 0.72);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    nav { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+    .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; }
+    .brand img { width: 28px; height: 28px; }
+    .nav-links { display: flex; gap: 28px; align-items: center; font-size: 14px; }
+    .nav-links a { color: var(--text-secondary); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links .btn { color: #fff; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: #fff;
+      padding: 12px 22px; border-radius: 980px;
+      font-weight: 600; font-size: 17px;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--accent-hover); color: #fff; }
+    .btn.small { padding: 7px 14px; font-size: 14px; }
+    .btn svg { width: 18px; height: 18px; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 88px 0 56px; }
+    .hero .icon { width: 112px; height: 112px; margin: 0 auto 28px; filter: drop-shadow(0 18px 40px rgba(10, 132, 255, 0.25)); }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(40px, 7vw, 72px);
+      line-height: 1.05; letter-spacing: -0.02em;
+      margin: 0 0 18px; font-weight: 700;
+    }
+    .gradient {
+      background: linear-gradient(90deg, #5ac8fa, #0a84ff 40%, #bf5af2 75%, #ff9f0a);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { font-size: clamp(19px, 2.4vw, 24px); color: var(--text-secondary); max-width: 680px; margin: 0 auto 32px; }
+    .meta { margin-top: 14px; font-size: 14px; color: var(--text-tertiary); }
+
+    /* Before / after */
+    .compare-wrap { max-width: 880px; margin: 56px auto 0; text-align: center; }
+    .compare {
+      position: relative; overflow: hidden;
+      border-radius: var(--radius-l);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+      aspect-ratio: 3 / 2;
+      user-select: none; touch-action: pan-y;
+      --pos: 50%;
+    }
+    .compare img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .compare .after { clip-path: inset(0 0 0 var(--pos)); }
+    .compare .divider {
+      position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px;
+      background: rgba(255, 255, 255, 0.9); pointer-events: none;
+    }
+    .compare .handle {
+      position: absolute; top: 50%; left: var(--pos);
+      width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92); color: #111;
+      display: grid; place-items: center; pointer-events: none;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+    .compare .label {
+      position: absolute; top: 14px; padding: 4px 10px; border-radius: 980px;
+      background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 13px; font-weight: 600;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); pointer-events: none;
+    }
+    .compare .label.before { left: 14px; }
+    .compare .label.after-label { right: 14px; }
+    .compare input[type=range] {
+      position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+      opacity: 0; cursor: ew-resize;
+    }
+    .caption { text-align: center; color: var(--text-tertiary); font-size: 14px; margin-top: 14px; }
+    .examples {
+      display: inline-flex; gap: 4px; padding: 4px; margin: 0 auto 16px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--card-border); border-radius: 980px;
+    }
+    .examples button {
+      font: inherit; font-size: 14px; font-weight: 600; color: var(--text-secondary);
+      background: transparent; border: 0; border-radius: 980px; padding: 7px 16px; cursor: pointer;
+    }
+    .examples button:hover { color: var(--text); }
+    .examples button[aria-pressed="true"] { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+    .examples button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* Sections */
+    section { padding: 96px 0; }
+    .section-head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -0.015em;
+      margin: 0 0 14px; font-weight: 700;
+    }
+    .section-head p { color: var(--text-secondary); font-size: 19px; margin: 0; }
+
+    /* Features */
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feature {
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: var(--radius-l); padding: 28px;
+    }
+    .feature .glyph {
+      width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+      background: rgba(10, 132, 255, 0.14); color: var(--accent); margin-bottom: 18px;
+    }
+    .feature .glyph svg { width: 22px; height: 22px; }
+    .feature h3 { margin: 0 0 8px; font-size: 19px; font-weight: 600; }
+    .feature p { margin: 0; color: var(--text-secondary); font-size: 15px; }
+
+    /* Looks */
+    .looks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .look { margin: 0; }
+    .look img {
+      width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+      border-radius: var(--radius-m); border: 1px solid var(--card-border);
+    }
+    .look img.portrait { object-position: center 30%; }
+    .look figcaption { margin-top: 10px; font-size: 15px; font-weight: 600; }
+    .look figcaption span { display: block; font-weight: 400; color: var(--text-tertiary); font-size: 13px; }
+
+    /* Download */
+    .download {
+      background: linear-gradient(180deg, var(--bg-raised), var(--bg));
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .download-card {
+      max-width: 760px; margin: 0 auto; text-align: center;
+      background: var(--card); border: 1px solid var(--card-border);
+      border-radius: 28px; padding: 48px 40px;
+    }
+    .download-card .icon { width: 88px; height: 88px; margin: 0 auto 20px; }
+    .requirements {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      margin: 24px 0 0; padding: 0; list-style: none;
+    }
+    .requirements li {
+      font-size: 14px; color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05); border: 1px solid var(--card-border);
+      border-radius: 980px; padding: 6px 12px;
+    }
+    .secondary-link { display: block; margin-top: 16px; font-size: 15px; }
+
+    .steps { max-width: 760px; margin: 48px auto 0; }
+    .steps h3 { font-size: 21px; margin: 0 0 16px; }
+    .steps ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps li {
+      counter-increment: step; position: relative;
+      padding: 0 0 18px 44px; color: var(--text-secondary);
+    }
+    .steps li::before {
+      content: counter(step); position: absolute; left: 0; top: 0;
+      width: 28px; height: 28px; border-radius: 50%;
+      background: rgba(10, 132, 255, 0.16); color: var(--accent);
+      display: grid; place-items: center; font-weight: 700; font-size: 14px;
+    }
+    .steps strong { color: var(--text); font-weight: 600; }
+    .note {
+      margin-top: 8px; padding: 16px 18px; border-radius: var(--radius-m);
+      background: rgba(255, 159, 10, 0.08); border: 1px solid rgba(255, 159, 10, 0.25);
+      color: var(--text-secondary); font-size: 15px;
+    }
+    .note strong { color: #ffb340; }
+
+    .alternative { margin-top: 28px; }
+    .alternative h4 { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+    .alternative p { margin: 0 0 12px; color: var(--text-secondary); font-size: 15px; }
+    .command {
+      display: flex; align-items: center; gap: 12px;
+      background: #000; border: 1px solid var(--card-border); border-radius: var(--radius-m);
+      padding: 12px 12px 12px 16px;
+    }
+    .command code {
+      flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-all;
+      font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 14px; color: var(--text);
+    }
+    .command button {
+      flex: none; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      color: var(--text); background: rgba(255, 255, 255, 0.1);
+      border: 0; border-radius: 8px; padding: 6px 12px;
+    }
+    .command button:hover { background: rgba(255, 255, 255, 0.18); }
+    .command button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    footer { padding: 40px 0 56px; color: var(--text-tertiary); font-size: 13px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; }
+    footer a { color: var(--text-secondary); }
+
+    @media (max-width: 900px) {
+      .features, .looks { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      :root { --gutter: 16px; }
+      .nav-links a:not(.btn) { display: none; }
+      .features, .looks { grid-template-columns: 1fr; }
+      .hero { padding-top: 56px; }
+      section { padding: 72px 0; }
+      .download-card { padding: 36px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="Hauptnavigation">
+      <a class="brand" href="#top"><img src="assets/app-icon.png" alt="">FotoEditor</a>
+      <div class="nav-links">
+        <a href="#funktionen">Funktionen</a>
+        <a href="#looks">Looks</a>
+        <a class="btn small" href="#download">Laden</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap">
+        <img class="icon" src="assets/app-icon.png" alt="App-Icon von FotoEditor" width="112" height="112">
+        <h1 id="hero-title">Deine Fotos.<br><span class="gradient">Dein Look.</span></h1>
+        <p class="lead">Fotobearbeitung, gemacht für den Mac. Nicht-destruktiv, schnell und mit allem, was ein guter Look braucht: von RAW bis Filmkorn.</p>
+        <a class="btn" href="#download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          Für macOS laden
+        </a>
+        <p class="meta">Version 0.1 · macOS 26 oder neuer · Apple Silicon</p>
+
+        <div class="compare-wrap">
+          <div class="examples" role="group" aria-label="Beispiel wählen">
+            <button type="button" data-example="swan" aria-pressed="true">Bergsee</button>
+            <button type="button" data-example="skyline" aria-pressed="false">Skyline</button>
+            <button type="button" data-example="lighthouse" aria-pressed="false">Leuchtturm</button>
+          </div>
+          <div class="compare" id="compare">
+            <img class="before" src="assets/swan-before.jpg" alt="Original: Schwan auf einem Bergsee vor herbstlichen Bergen" width="2000" height="1330">
+            <img class="after" src="assets/swan-after.jpg" alt="Bearbeitet: derselbe Bergsee mit wärmerem Himmel und kräftigeren Herbstfarben" width="2000" height="1330">
+            <div class="divider"></div>
+            <div class="handle" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6"/><path d="m15 6 6 6-6 6"/></svg>
+            </div>
+            <span class="label before">Original</span>
+            <span class="label after-label">Bearbeitet</span>
+            <input type="range" min="0" max="100" value="50" aria-label="Vorher-Nachher-Vergleich verschieben">
+          </div>
+          <p class="caption" id="compare-caption">Ziehen zum Vergleichen.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="funktionen" aria-labelledby="features-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="features-title">Alles für den perfekten Look.</h2>
+          <p>Profi-Werkzeuge in einer ruhigen, aufgeräumten Oberfläche, die sich anfühlt wie ein Teil von macOS.</p>
+        </div>
+        <div class="features">
+          <article class="feature">
+            <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg></div>
+            <h3>Nicht-destruktiv</h3>
+            <p>Dein Original bleibt immer unberührt. Jede Änderung lässt sich zurücknehmen, und mehrere Versionen einer Bearbeitung sind möglich.</p>
+          </article>
+          <article class="feature">
+            <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="9" r="5"/><circle cx="16" cy="9" r="5"/><circle cx="12" cy="16" r="5"/></svg></div>
+            <h3>38 Presets</h3>
+            <p>Von Natürlich über Film und Kinolook bis Schwarzweiß. Die Stärke regelst du stufenlos von 0 bis 150 %.</p>
+          </article>
+          <article class="feature">
+            <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="4"/></svg></div>
+            <h3>Masken per Klick</h3>
+            <p>Motiv, Person oder Hintergrund automatisch erkennen, ein Objekt anklicken oder selbst malen: Verlauf, Pinsel und Lasso.</p>
+          </article>
+          <article class="feature">
+            <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20c4 0 5-16 9-16s5 16 9 16"/></svg></div>
+            <h3>Licht, Farbe, Kurven</h3>
+            <p>Belichtung, Lichter und Tiefen, Weißabgleich, HSL, Gradationskurven und Color Grading mit drei Farbrädern.</p>
+          </article>
+          <article class="feature">
+            <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
+            <h3>Details &amp; Effekte</h3>
+            <p>Schärfen und Rauschreduzierung, dazu Vignette, Filmkorn und Fade für den analogen Charakter.</p>
+          </article>
+          <article class="feature">
+            <div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 15l3-3 3 3 2-2 2 2"/></svg></div>
+            <h3>RAW &amp; Export</h3>
+            <p>RAW-Dateien vieler Kameras über die Apple-Engine. Export als JPEG, PNG, HEIC und TIFF, je nach System auch AVIF, JPEG XL und WebP.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Looks -->
+    <section id="looks" aria-labelledby="looks-title">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="looks-title">Ein Klick. Ein ganz neuer Look.</h2>
+          <p>Eine Auswahl aus den mitgelieferten Presets, so gerendert, wie sie die App anwendet.</p>
+        </div>
+        <div class="looks">
+          <figure class="look"><img src="assets/look-vintage.jpg" alt="Scheune am See mit dem Preset Vintage" loading="lazy" width="768" height="512"><figcaption>Vintage<span>Film</span></figcaption></figure>
+          <figure class="look"><img class="portrait" src="assets/look-noir.jpg" alt="Porträt mit dem Preset Noir" loading="lazy" width="512" height="768"><figcaption>Noir<span>Schwarzweiß</span></figcaption></figure>
+          <figure class="look"><img src="assets/look-cross.jpg" alt="Leuchtturm mit dem Preset Crossentwicklung" loading="lazy" width="768" height="512"><figcaption>Crossentwicklung<span>Kreativ</span></figcaption></figure>
+          <figure class="look"><img class="portrait" src="assets/look-negative.jpg" alt="Porträt mit dem Preset Farbnegativ" loading="lazy" width="512" height="768"><figcaption>Farbnegativ<span>Film</span></figcaption></figure>
+          <figure class="look"><img src="assets/look-pastel.jpg" alt="Scheune am See mit dem Preset Pastell" loading="lazy" width="768" height="512"><figcaption>Pastell<span>Kreativ</span></figcaption></figure>
+          <figure class="look"><img src="assets/look-evergreen.jpg" alt="Gebirgsbach mit dem Preset Immergrün" loading="lazy" width="768" height="512"><figcaption>Immergrün<span>Kreativ</span></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download -->
+    <section id="download" class="download" aria-labelledby="download-title">
+      <div class="wrap">
+        <div class="download-card">
+          <img class="icon" src="assets/app-icon.png" alt="" width="88" height="88">
+          <h2 id="download-title">FotoEditor laden</h2>
+          <p class="lead" style="margin-bottom: 28px;">Eine frühe Version zum Ausprobieren. Ich freue mich über Feedback.</p>
+          <a class="btn" href="https://github.com/CodingGuideDE/FotoEditor/releases/latest/download/FotoEditor.dmg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+            FotoEditor.dmg laden
+          </a>
+          <a class="secondary-link" href="https://github.com/CodingGuideDE/FotoEditor/releases">Alle Versionen auf GitHub</a>
+          <ul class="requirements" aria-label="Voraussetzungen">
+            <li>Version 0.1</li>
+            <li>macOS 26 oder neuer</li>
+            <li>Mac mit Apple Silicon</li>
+            <li>Objekt-Masken ab macOS 27</li>
+          </ul>
+        </div>
+
+        <div class="steps">
+          <h3>So installierst du FotoEditor</h3>
+          <ol>
+            <li><strong>DMG öffnen</strong> und FotoEditor in den Ordner „Programme“ ziehen.</li>
+            <li><strong>FotoEditor starten.</strong> Beim ersten Mal meldet macOS, dass die App nicht überprüft werden kann. Klicke auf „Fertig“.</li>
+            <li><strong>Systemeinstellungen → Datenschutz &amp; Sicherheit</strong> öffnen und unten bei FotoEditor auf „Dennoch öffnen“ klicken. Danach startet die App ganz normal.</li>
+          </ol>
+          <div class="alternative">
+            <h4>Alternative: per Terminal</h4>
+            <p>Statt der Schritte 2 und 3 kannst du die App nach dem Kopieren in „Programme“ auch im Terminal freigeben. Der Befehl entfernt nur den Download-Vermerk von FotoEditor, sonst ändert er nichts. Danach startet die App per Doppelklick.</p>
+            <div class="command">
+              <code id="unquarantine">xattr -dr com.apple.quarantine /Applications/FotoEditor.app</code>
+              <button type="button" data-copy="unquarantine">Kopieren</button>
+            </div>
+          </div>
+          <p class="note"><strong>Warum dieser Schritt?</strong> FotoEditor ist noch nicht bei Apple notarisiert, deshalb fragt macOS beim ersten Start nach. Deine Originalfotos verändert die App nie: Bearbeitungen werden separat gespeichert, neue Dateien entstehen nur beim Export.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>© 2026 FotoEditor</span>
+      <span>Fotos „Bergsee“ und „Skyline“: eigene Aufnahmen · weitere Beispiele: Kodak Lossless True Color Image Suite</span>
+      <a href="https://github.com/CodingGuideDE/FotoEditor">Quellcode auf GitHub</a>
+    </div>
+  </footer>
+
+  <script>
+    // Before/after slider: the range input sits invisibly on top and moves the split.
+    // The buttons above switch between examples.
+    (function () {
+      var compare = document.getElementById('compare');
+      if (!compare) return;
+      var input = compare.querySelector('input[type=range]');
+      var before = compare.querySelector('img.before');
+      var after = compare.querySelector('img.after');
+      var afterLabel = compare.querySelector('.after-label');
+      var caption = document.getElementById('compare-caption');
+      var examples = {
+        swan: {
+          before: 'assets/swan-before.jpg', after: 'assets/swan-after.jpg', label: 'Bearbeitet',
+          beforeAlt: 'Original: Schwan auf einem Bergsee vor herbstlichen Bergen',
+          afterAlt: 'Bearbeitet: derselbe Bergsee mit wärmerem Himmel und kräftigeren Herbstfarben',
+          caption: 'Ziehen zum Vergleichen.'
+        },
+        skyline: {
+          before: 'assets/skyline-before.jpg', after: 'assets/skyline-after.jpg', label: 'Bearbeitet',
+          beforeAlt: 'Original: Skyline am Fluss unter grauem Himmel',
+          afterAlt: 'Bearbeitet: dieselbe Skyline in warmem Abendlicht',
+          caption: 'Ziehen zum Vergleichen. Zwei Aufnahmen kurz nacheinander, daher verschiebt sich der Vordergrund leicht.'
+        },
+        lighthouse: {
+          before: 'assets/hero-before.jpg', after: 'assets/hero-after.jpg', label: 'Teal & Orange',
+          beforeAlt: 'Original: Leuchtturm an der Küste',
+          afterAlt: 'Derselbe Leuchtturm mit dem Preset „Teal & Orange“',
+          caption: 'Ziehen zum Vergleichen. Preset „Teal & Orange“, gerendert mit der Engine von FotoEditor.'
+        }
+      };
+      function update() { compare.style.setProperty('--pos', input.value + '%'); }
+      function show(name) {
+        var e = examples[name];
+        before.src = e.before; before.alt = e.beforeAlt;
+        after.src = e.after; after.alt = e.afterAlt;
+        afterLabel.textContent = e.label;
+        caption.textContent = e.caption;
+        document.querySelectorAll('.examples button').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.example === name));
+        });
+      }
+      document.querySelectorAll('.examples button').forEach(function (b) {
+        b.addEventListener('click', function () { show(b.dataset.example); });
+      });
+      // Copy buttons for terminal commands.
+      document.querySelectorAll('[data-copy]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var text = document.getElementById(b.dataset.copy).textContent;
+          if (!navigator.clipboard) return;
+          navigator.clipboard.writeText(text).then(function () {
+            b.textContent = 'Kopiert';
+            setTimeout(function () { b.textContent = 'Kopieren'; }, 1500);
+          });
+        });
+      });
+      input.addEventListener('input', update);
+      update();
+      // Load the other examples ahead, so switching is instant.
+      Object.keys(examples).forEach(function (k) {
+        [examples[k].before, examples[k].after].forEach(function (src) { new Image().src = src; });
+      });
+    })();
+  </script>
+</body>
+</html>

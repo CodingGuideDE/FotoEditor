@@ -43,7 +43,7 @@ struct GeometryOrientationTests {
         }
         object["geometry"] = geometry
         let decoded = try RecipeCoder.decode(try JSONSerialization.data(withJSONObject: object))
-        #expect(decoded.schemaVersion == 17)
+        #expect(decoded.schemaVersion == EditRecipe.currentSchemaVersion)
         #expect(decoded.geometry.straighten == 3)
         #expect(decoded.geometry.quarterTurns == 0 && !decoded.geometry.flipHorizontal)
         #expect(decoded.geometry.perspectiveVertical == 0 && !decoded.geometry.changesFrame)

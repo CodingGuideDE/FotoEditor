@@ -15,7 +15,7 @@ public struct Filmstrip: View {
     private let onSelect: (PhotoAsset) -> Void
 
     @AppStorage(LibraryDisplayOrder.collectionKey) private var collection: LibraryCollection = .all
-    @AppStorage(LibraryDisplayOrder.sortOrderKey) private var sortOrder: LibrarySortOrder = .date
+    @AppStorage(LibraryDisplayOrder.sortOrderKey) private var sortOrder: LibrarySortOrder = .importDate
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
@@ -104,7 +104,7 @@ public enum LibraryDisplayOrder {
     public static func photos(in library: PhotoLibrary, containing currentID: UUID?) -> [PhotoAsset] {
         let defaults = UserDefaults.standard
         let collection = defaults.string(forKey: collectionKey).flatMap(LibraryCollection.init) ?? .all
-        let sortOrder = defaults.string(forKey: sortOrderKey).flatMap(LibrarySortOrder.init) ?? .date
+        let sortOrder = defaults.string(forKey: sortOrderKey).flatMap(LibrarySortOrder.init) ?? .importDate
         return photos(in: library, collection: collection, sortedBy: sortOrder, containing: currentID)
     }
 

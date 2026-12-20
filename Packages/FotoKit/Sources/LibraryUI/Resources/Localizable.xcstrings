@@ -118,7 +118,18 @@
         }
       }
     },
+    "Capture Date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufnahmedatum"
+          }
+        }
+      }
+    },
     "Date" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -188,6 +199,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Filmstrip"
+          }
+        }
+      }
+    },
+    "Import Date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importdatum"
           }
         }
       }

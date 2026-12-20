@@ -17,8 +17,9 @@ public struct EditRecipe: Codable, Sendable, Hashable {
     /// 14 = feather of object masks (`ObjectMask.feather`);
     /// 15 = grain and fade (`effects`), per-channel base curves of the applied preset (`look.baseCurves`);
     /// 16 = masks hold every adjustment group except geometry (`LocalAdjustments` groups);
-    /// 17 = quarter turns, flips and perspective (`geometry`).
-    public static let currentSchemaVersion = 17
+    /// 17 = quarter turns, flips and perspective (`geometry`);
+    /// 18 = HSL variance per band and picked color range (`HSLBandValues.variance`).
+    public static let currentSchemaVersion = 18
 
     public var schemaVersion: Int = EditRecipe.currentSchemaVersion
     /// Added in schema 2.
@@ -116,12 +117,14 @@ public struct EditRecipe: Codable, Sendable, Hashable {
                 case .hue: \.hsl[target.band].hue
                 case .saturation: \.hsl[target.band].saturation
                 case .luminance: \.hsl[target.band].luminance
+                case .variance: \.hsl[target.band].variance
                 }
             } else if let target = parameter.wheelTarget {
                 switch target.component {
                 case .hue: \.colorGrading[target.wheel].hue
                 case .saturation: \.colorGrading[target.wheel].saturation
                 case .luminance: \.colorGrading[target.wheel].luminance
+                case .variance: preconditionFailure("Color wheels have no variance")
                 }
             } else {
                 preconditionFailure("No storage for parameter \(parameter)")

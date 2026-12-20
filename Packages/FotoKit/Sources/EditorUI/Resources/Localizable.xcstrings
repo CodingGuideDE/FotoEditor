@@ -103,6 +103,16 @@
         }
       }
     },
+    "Add a mask to edit only part of the photo." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge eine Maske hinzu, um nur einen Teil des Fotos zu bearbeiten."
+          }
+        }
+      }
+    },
     "Add Area" : {
       "localizations" : {
         "de" : {
@@ -125,16 +135,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Maske hinzufügen"
-          }
-        }
-      }
-    },
-    "Add a mask to edit only part of the photo." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Füge eine Maske hinzu, um nur einen Teil des Fotos zu bearbeiten."
           }
         }
       }
@@ -185,7 +185,9 @@
         }
       }
     },
-    "Adobe RGB (1998)" : {},
+    "Adobe RGB (1998)" : {
+
+    },
     "After" : {
       "localizations" : {
         "de" : {
@@ -290,22 +292,22 @@
         }
       }
     },
-    "Apply Preset %@" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Preset %@ anwenden"
-          }
-        }
-      }
-    },
     "Apply crop (Return)" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zuschnitt übernehmen (Return)"
+          }
+        }
+      }
+    },
+    "Apply Preset %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preset %@ anwenden"
           }
         }
       }
@@ -687,22 +689,6 @@
         }
       }
     },
-    "Click Mode" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klick-Modus"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Click Mode"
-          }
-        }
-      }
-    },
     "Click a color in the photo · Esc to cancel" : {
       "localizations" : {
         "de" : {
@@ -763,6 +749,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Click an object to select only it. ⇧-click adds or removes objects."
+          }
+        }
+      }
+    },
+    "Click Mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klick-Modus"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click Mode"
           }
         }
       }
@@ -934,6 +936,16 @@
         }
       }
     },
+    "Color contrast within this color: more makes its shades differ more, less makes it more even" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbkontrast innerhalb dieser Farbe: mehr lässt ihre Nuancen stärker auseinandergehen, weniger macht sie gleichmäßiger"
+          }
+        }
+      }
+    },
     "Color Grading" : {
       "localizations" : {
         "de" : {
@@ -1088,6 +1100,16 @@
         }
       }
     },
+    "Delete “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„%@“ löschen?"
+          }
+        }
+      }
+    },
     "Delete Mask" : {
       "localizations" : {
         "de" : {
@@ -1124,16 +1146,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Version löschen"
-          }
-        }
-      }
-    },
-    "Delete “%@”?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "„%@“ löschen?"
           }
         }
       }
@@ -1194,7 +1206,9 @@
         }
       }
     },
-    "Display P3" : {},
+    "Display P3" : {
+
+    },
     "Done" : {
       "localizations" : {
         "de" : {
@@ -1283,22 +1297,6 @@
         }
       }
     },
-    "Draw Lasso" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lasso zeichnen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Draw Lasso"
-          }
-        }
-      }
-    },
     "Draw around an area of the photo to add it to the mask" : {
       "localizations" : {
         "de" : {
@@ -1327,6 +1325,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Draw around an area on the photo; releasing the mouse closes the outline. Hold ⌥ to switch between adding and subtracting."
+          }
+        }
+      }
+    },
+    "Draw Lasso" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lasso zeichnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Draw Lasso"
           }
         }
       }
@@ -1467,22 +1481,22 @@
         }
       }
     },
-    "Exporting %lld of %lld…" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exportiere %lld von %lld …"
-          }
-        }
-      }
-    },
     "Export…" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportieren …"
+          }
+        }
+      }
+    },
+    "Exporting %lld of %lld…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportiere %lld von %lld …"
           }
         }
       }
@@ -1728,16 +1742,6 @@
         }
       }
     },
-    "HSL" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "HSL"
-          }
-        }
-      }
-    },
     "Highest (16 Bit)" : {
       "localizations" : {
         "de" : {
@@ -1764,6 +1768,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Horizontal"
+          }
+        }
+      }
+    },
+    "HSL" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HSL"
           }
         }
       }
@@ -1998,6 +2012,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lange Kante"
+          }
+        }
+      }
+    },
+    "lossless" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verlustfrei"
           }
         }
       }
@@ -2386,6 +2410,38 @@
         }
       }
     },
+    "Pick a color from the photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farbe aus dem Foto wählen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a color from the photo"
+          }
+        }
+      }
+    },
+    "Pick a color from the photo to adjust the colors around it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine Farbe aus dem Foto, um die Farben um sie herum anzupassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a color from the photo to adjust the colors around it"
+          }
+        }
+      }
+    },
     "Pick Color" : {
       "localizations" : {
         "de" : {
@@ -2450,38 +2506,6 @@
         }
       }
     },
-    "Pick a color from the photo" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Farbe aus dem Foto wählen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a color from the photo"
-          }
-        }
-      }
-    },
-    "Pick a color from the photo to adjust the colors around it" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle eine Farbe aus dem Foto, um die Farben um sie herum anzupassen"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pick a color from the photo to adjust the colors around it"
-          }
-        }
-      }
-    },
     "Picked Color %lld" : {
       "localizations" : {
         "de" : {
@@ -2538,7 +2562,9 @@
         }
       }
     },
-    "ProPhoto RGB" : {},
+    "ProPhoto RGB" : {
+
+    },
     "Quality" : {
       "localizations" : {
         "de" : {
@@ -2556,16 +2582,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "R"
-          }
-        }
-      }
-    },
-    "RGB" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RGB"
           }
         }
       }
@@ -2848,12 +2864,32 @@
         }
       }
     },
+    "RGB" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RGB"
+          }
+        }
+      }
+    },
     "Right crop handle" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zuschneidegriff rechts"
+          }
+        }
+      }
+    },
+    "Rotate gradient" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf drehen"
           }
         }
       }
@@ -2874,16 +2910,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nach rechts drehen"
-          }
-        }
-      }
-    },
-    "Rotate gradient" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Verlauf drehen"
           }
         }
       }
@@ -2970,6 +2996,16 @@
         }
       }
     },
+    "Select at least one format." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle mindestens ein Format."
+          }
+        }
+      }
+    },
     "Select Object" : {
       "localizations" : {
         "de" : {
@@ -2982,16 +3018,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Select Object"
-          }
-        }
-      }
-    },
-    "Select at least one format." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wähle mindestens ein Format."
           }
         }
       }
@@ -3074,36 +3100,6 @@
         }
       }
     },
-    "Show Original" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Original anzeigen"
-          }
-        }
-      }
-    },
-    "Show Original (hold \\)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Original anzeigen (\\ gedrückt halten)"
-          }
-        }
-      }
-    },
-    "Show Overlay (O)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overlay zeigen (O)"
-          }
-        }
-      }
-    },
     "Show in Finder" : {
       "localizations" : {
         "de" : {
@@ -3140,6 +3136,38 @@
         }
       }
     },
+    "Show Original" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original anzeigen"
+          }
+        }
+      }
+    },
+    "Show Original (hold \\)" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Original anzeigen (\\ gedrückt halten)"
+          }
+        }
+      }
+    },
+    "Show Overlay (O)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overlay zeigen (O)"
+          }
+        }
+      }
+    },
     "Size" : {
       "localizations" : {
         "de" : {
@@ -3149,6 +3177,9 @@
           }
         }
       }
+    },
+    "sRGB" : {
+
     },
     "Start Over" : {
       "localizations" : {
@@ -3468,22 +3499,22 @@
         }
       }
     },
-    "Versions (%lld) · ⌘D New Version" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Versionen (%lld) · ⌘D Neue Version"
-          }
-        }
-      }
-    },
     "Versions · ⌘D New Version" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Versionen · ⌘D Neue Version"
+          }
+        }
+      }
+    },
+    "Versions (%lld) · ⌘D New Version" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versionen (%lld) · ⌘D Neue Version"
           }
         }
       }
@@ -3617,18 +3648,7 @@
           }
         }
       }
-    },
-    "lossless" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "verlustfrei"
-          }
-        }
-      }
-    },
-    "sRGB" : {}
+    }
   },
   "version" : "1.0"
 }

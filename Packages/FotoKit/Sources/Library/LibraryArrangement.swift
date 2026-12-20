@@ -15,7 +15,9 @@ public enum LibraryCollection: String, CaseIterable, Identifiable, Sendable {
 /// Order of the library grid (PRODUCT_SPEC §10).
 // SPEC: Sorting by rating follows once ratings exist (PRODUCT_SPEC §9, P1).
 public enum LibrarySortOrder: String, CaseIterable, Identifiable, Sendable {
-    /// Newest first, grouped by day.
+    /// Most recently imported first, grouped by the day of the import. The default.
+    case importDate
+    /// Newest capture first (import date without EXIF date), grouped by day.
     case date
     /// File name, A to Z, without groups.
     case name
@@ -27,7 +29,8 @@ public enum LibrarySortOrder: String, CaseIterable, Identifiable, Sendable {
 public struct LibrarySection: Identifiable {
     /// Stable per day, so SwiftUI keeps headers and tiles in place when photos are added.
     public let id: String
-    /// Start of the day the photos were taken; `nil` for the ungrouped name order.
+    /// Start of the day the photos were taken or imported (by sort order); `nil` for the
+    /// ungrouped name order.
     public let day: Date?
     public let assets: [PhotoAsset]
 }
@@ -54,7 +57,7 @@ public enum LibraryArrangement {
         }
     }
 
-    /// `assets` sorted by `order`, as sections. Sorting by date groups the photos by calendar
+    /// `assets` sorted by `order`, as sections. Sorting by a date groups the photos by calendar
     /// day, newest first; sorting by name gives a single section.
     public static func sections(
         of assets: [PhotoAsset], sortedBy order: LibrarySortOrder, calendar: Calendar = .current
@@ -67,15 +70,18 @@ public enum LibraryArrangement {
                 return result == .orderedSame ? lhs.id.uuidString < rhs.id.uuidString : result == .orderedAscending
             }
             return [LibrarySection(id: "name", day: nil, assets: sorted)]
-        case .date:
+        case .date, .importDate:
+            let date: (PhotoAsset) -> Date = order == .date ? { $0.displayDate } : { $0.importDate }
             let sorted = assets.sorted { lhs, rhs in
-                if lhs.displayDate != rhs.displayDate { return lhs.displayDate > rhs.displayDate }
+                if date(lhs) != date(rhs) { return date(lhs) > date(rhs) }
+                // Within one import (same date), in capture order, then by name.
+                if lhs.displayDate != rhs.displayDate { return lhs.displayDate < rhs.displayDate }
                 return lhs.fileName.localizedStandardCompare(rhs.fileName) == .orderedAscending
             }
             var sections: [LibrarySection] = []
             var current: (day: Date, assets: [PhotoAsset])?
             for asset in sorted {
-                let day = calendar.startOfDay(for: asset.displayDate)
+                let day = calendar.startOfDay(for: date(asset))
                 if current?.day == day {
                     current?.assets.append(asset)
                 } else {
