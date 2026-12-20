@@ -5,82 +5,76 @@
 <h1 align="center">FotoEditor</h1>
 
 <p align="center">
-  <b>Fotobearbeitung, gemacht für den Mac.</b><br>
-  Nicht-destruktiv, schnell und mit allem, was ein guter Look braucht: von RAW bis Filmkorn.
+  <b>Photo editing, made for the Mac.</b><br>
+  Non-destructive, fast, and with everything a great look needs: from RAW to film grain.
 </p>
 
 <p align="center">
-  <a href="https://github.com/CodingGuideDE/FotoEditor/releases/latest/download/FotoEditor.dmg"><b>⬇︎ FotoEditor.dmg laden</b></a>
-  · Version 0.1 · macOS 26 oder neuer · Apple Silicon
+  <a href="https://github.com/CodingGuideDE/FotoEditor/releases/latest/download/FotoEditor.dmg"><b>⬇︎ Download FotoEditor.dmg</b></a>
+  · Version 0.1 · macOS 26 or later · Apple Silicon
 </p>
 
-| Original | Bearbeitet |
+| Original | Edited |
 |---|---|
-| ![Bergsee mit Schwan, unbearbeitet](website/assets/swan-before.jpg) | ![Bergsee mit Schwan, bearbeitet](website/assets/swan-after.jpg) |
+| ![Mountain lake with a swan, unedited](website/assets/swan-before.jpg) | ![Mountain lake with a swan, edited](website/assets/swan-after.jpg) |
 
-> *English:* FotoEditor is a native, non-destructive photo editor for macOS on Apple Silicon: presets, one-click masks, curves, HSL, color grading, RAW and export. Download the DMG above and see [installation](#installation) below. The app itself speaks English and German.
+## Why FotoEditor exists
 
-## Warum es FotoEditor gibt
+For video editing, there's DaVinci Resolve: really good, and free. For photos, I couldn't find anything that worked for me, and I didn't want to pay for a Lightroom subscription. So I built my own photo app. I made it for myself, but maybe it's useful for you too.
 
-Für Videoschnitt gibt es mit DaVinci Resolve ein richtig gutes kostenloses Programm. Für Fotos habe ich nichts gefunden, das mir gereicht hat, und für Lightroom wollte ich kein Abo zahlen. Also habe ich mir meine eigene Foto-App gebaut: eigentlich für mich, aber vielleicht ist sie auch für dich nützlich.
+## Features
 
-## Funktionen
+- **Non-destructive:** Your original always stays untouched. Every change can be undone, and you can keep several versions of an edit.
+- **38 presets:** from natural to film, cinematic and black & white. Adjust their strength anywhere from 0 to 150 %, and save your own presets.
+- **One-click masks:** Detect the subject, a person or the background automatically, click any object, or paint your own (gradient, brush, lasso). Every tool works inside a mask.
+- **Light, color, curves:** exposure, highlights and shadows, white balance with an eyedropper, HSL, tone curves and color grading with color wheels.
+- **Detail and effects:** sharpening and noise reduction, plus vignette, film grain and fade.
+- **Crop and geometry:** aspect ratios, straighten, rotate, flip and perspective.
+- **RAW and export:** RAW files from many cameras via Apple's RAW engine. Export as JPEG, PNG, HEIC and TIFF, and depending on your system also AVIF, JPEG XL and WebP.
+- **Library:** import photos, browse them grouped by day, and flip through them with the filmstrip in the editor.
+- **English and German:** the app follows your system language.
 
-- **Nicht-destruktiv:** Dein Original bleibt immer unberührt. Jede Änderung lässt sich zurücknehmen, und du kannst mehrere Versionen einer Bearbeitung anlegen.
-- **38 Presets:** von Natürlich über Film und Kinolook bis Schwarzweiß. Die Stärke regelst du stufenlos von 0 bis 150 %. Eigene Presets lassen sich speichern.
-- **Masken per Klick:** Motiv, Person oder Hintergrund automatisch erkennen, ein Objekt anklicken oder selbst malen (Verlauf, Pinsel, Lasso). In einer Maske stehen alle Werkzeuge zur Verfügung.
-- **Licht, Farbe, Kurven:** Belichtung, Lichter und Tiefen, Weißabgleich mit Pipette, HSL, Gradationskurven und Color Grading mit Farbrädern.
-- **Details und Effekte:** Schärfen und Rauschreduzierung, dazu Vignette, Filmkorn und Fade.
-- **Zuschneiden und Geometrie:** Seitenverhältnisse, Begradigen, Drehen, Spiegeln und Perspektive.
-- **RAW und Export:** RAW-Dateien vieler Kameras über die Apple-Engine. Export als JPEG, PNG, HEIC und TIFF, je nach System auch AVIF, JPEG XL und WebP.
-- **Bibliothek:** Fotos importieren, nach Tagen sortiert ansehen, Filmstreifen im Editor zum Durchblättern.
+## Requirements
 
-| | |
-|---|---|
-| ![Look „Vintage“](website/assets/look-vintage.jpg) | ![Look „Noir“](website/assets/look-noir.jpg) |
-| ![Look „Pastell“](website/assets/look-pastel.jpg) | ![Look „Immergrün“](website/assets/look-evergreen.jpg) |
-
-## Systemvoraussetzungen
-
-- Mac mit Apple Silicon (M1 oder neuer)
-- macOS 26 oder neuer
-- Objekt-Masken (ein Objekt per Klick auswählen) ab macOS 27
+- A Mac with Apple Silicon (M1 or later)
+- macOS 26 or later
+- Object masks (selecting an object with a click) require macOS 27
 
 ## Installation
 
-1. **[FotoEditor.dmg laden](https://github.com/CodingGuideDE/FotoEditor/releases/latest/download/FotoEditor.dmg)**, die DMG öffnen und **FotoEditor in den Ordner „Programme“ ziehen**.
-2. **FotoEditor starten.** Beim ersten Mal meldet macOS, dass die App nicht überprüft werden kann. Klicke auf **„Fertig“**.
-3. **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, nach unten scrollen und bei FotoEditor auf **„Dennoch öffnen“** klicken. Danach startet die App ganz normal.
+1. **[Download FotoEditor.dmg](https://github.com/CodingGuideDE/FotoEditor/releases/latest/download/FotoEditor.dmg)**, open it and **drag FotoEditor into your Applications folder**.
+2. **Open FotoEditor.** The first time, macOS says the app can't be verified. Click **“Done”**.
+3. Open **System Settings → Privacy & Security**, scroll down and click **“Open Anyway”** next to FotoEditor. From then on, the app opens normally.
 
-**Alternative per Terminal:** Statt der Schritte 2 und 3 kannst du die App nach dem Kopieren in „Programme“ im Terminal freigeben. Der Befehl entfernt nur den Download-Vermerk von FotoEditor, sonst ändert er nichts:
+**Alternative in Terminal:** Instead of steps 2 and 3, you can unblock the app in Terminal after copying it to Applications. The command only removes the download flag from FotoEditor and changes nothing else:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/FotoEditor.app
 ```
 
-**Warum dieser Schritt?** FotoEditor ist noch nicht bei Apple notarisiert, deshalb fragt macOS beim ersten Start nach. Deine Originalfotos verändert die App nie: Bearbeitungen werden separat gespeichert, neue Dateien entstehen nur beim Export.
+**Why is this needed?** FotoEditor isn't notarized by Apple yet, so macOS asks before the first launch. The app never changes your original photos: edits are stored separately, and new files are only created when you export.
 
-Alle Versionen findest du unter [Releases](https://github.com/CodingGuideDE/FotoEditor/releases).
+All versions are available under [Releases](https://github.com/CodingGuideDE/FotoEditor/releases).
 
-## Status und Feedback
+## Status and feedback
 
-FotoEditor ist eine frühe Version zum Ausprobieren. Fehler und Wünsche gern als [Issue](https://github.com/CodingGuideDE/FotoEditor/issues) melden.
+FotoEditor is an early version to try out. Bug reports and ideas are welcome as [issues](https://github.com/CodingGuideDE/FotoEditor/issues).
 
-## Selbst bauen
+## Building from source
 
-Voraussetzung: ein aktuelles Xcode mit dem macOS-26-SDK auf einem Mac mit Apple Silicon. Es gibt keine Abhängigkeiten von Drittanbietern.
+You need a recent Xcode with the macOS 26 SDK on a Mac with Apple Silicon. There are no third-party dependencies.
 
 ```bash
-Tools/build.sh        # Package und App bauen (Warnungen gelten als Fehler)
-Tools/test.sh         # alle Tests
-Tools/run.sh          # App bauen und starten
-Tools/package.sh      # Release-App als build/FotoEditor.dmg
+Tools/build.sh        # build the package and the app (warnings are errors)
+Tools/test.sh         # run all tests
+Tools/run.sh          # build and launch the app
+Tools/package.sh      # build the release app as build/FotoEditor.dmg
 ```
 
-Alternativ `App/FotoEditor.xcodeproj` in Xcode öffnen und das Schema **FotoEditor** auf **My Mac** starten.
+Or open `App/FotoEditor.xcodeproj` in Xcode and run the **FotoEditor** scheme on **My Mac**.
 
-Aufbau des Projekts: Die App ist ein dünnes Xcode-Target (`App/`), fast der ganze Code liegt im lokalen Swift Package `Packages/FotoKit` (SwiftUI, Core Image und Metal, Vision, SwiftData). Spezifikation, Architektur und Richtlinien stehen in [`docs/`](docs/), der Einstieg für Mitwirkende in [`CLAUDE.md`](CLAUDE.md).
+Project layout: the app is a thin Xcode target (`App/`); almost all code lives in the local Swift package `Packages/FotoKit` (SwiftUI, Core Image and Metal, Vision, SwiftData). Specification, architecture and guidelines are in [`docs/`](docs/) (in German).
 
 ---
 
-Fotos „Bergsee“ und „Skyline“: eigene Aufnahmen · weitere Beispiele: Kodak Lossless True Color Image Suite
+Example photo: my own.
